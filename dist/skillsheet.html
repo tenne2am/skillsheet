@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>氏名（要記入） - Skillsheet</title>
+  <style>
+    :root {
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --accent: #0f766e;
+      --bg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f3f4f6;
+      color: var(--ink);
+      font: 14px/1.65 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+    }
+    .page {
+      max-width: 980px;
+      margin: 24px auto;
+      background: var(--bg);
+      padding: 40px 44px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: .02em; }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 15px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 4px;
+      letter-spacing: .04em;
+    }
+    h3 { margin: 0; font-size: 15px; }
+    p { margin: 0 0 8px; }
+    a { color: var(--accent); text-decoration: none; }
+    .title { margin-top: 4px; font-size: 15px; font-weight: 600; }
+    .contact { margin-top: 6px; color: var(--muted); font-size: 13px; }
+    .summary { margin-top: 4px; }
+    .skills { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .skills th, .skills td { padding: 6px 8px; vertical-align: top; border-bottom: 1px solid #eef0f2; }
+    .skills th { width: 150px; text-align: left; color: #374151; font-weight: 600; white-space: nowrap; }
+    .bullets { margin: 6px 0 0; padding-left: 18px; }
+    .bullets li { margin: 3px 0; }
+    .job { padding: 14px 0; border-bottom: 1px solid #eef0f2; break-inside: avoid; }
+    .job:last-child { border-bottom: none; }
+    .job-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+    .period { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .meta, .stack { margin: 4px 0 0; font-size: 13px; color: #374151; }
+    .meta-label { color: var(--muted); }
+    .meta-sep { color: var(--muted); margin: 0 4px; }
+    .edu-item { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+    .edu-degree { font-weight: 600; }
+    .edu-meta { color: var(--muted); font-size: 13px; }
+    .edu-note { margin-top: 6px; color: #374151; font-size: 13px; }
+    @media print {
+      body { background: #fff; font-size: 12.5px; line-height: 1.5; }
+      .page { margin: 0; max-width: none; padding: 0; box-shadow: none; }
+      a { color: inherit; }
+      h2 { margin: 16px 0 6px; break-after: avoid; }
+      .job { padding: 8px 0; break-inside: avoid; }
+      .skills th, .skills td { padding: 4px 6px; }
+    }
+    @page { margin: 12mm 11mm; size: A4; }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+<header class="page-header">
+  <h1>氏名（要記入）</h1>
+  <p class="title">Webエンジニア（フロントエンド / バックエンド）</p>
+  
+</header>
+
+<section><h2>職務要約</h2><p class="summary">2020年からWebエンジニアとして、フロントエンド・バックエンド・BFF・インフラまで一貫して担当。<br>TypeScript / Python / Next.js / FastAPI を中心に、業務システムのリプレイス、認証認可基盤、<br>EC、大規模データバッチの設計・開発・運用を経験。<br>ユーザーからのフィードバックを起点に、保守性・性能・ユーザビリティを改善することを強みとする。</p></section>
+
+<section>
+  <h2>スキル</h2>
+  <table class="skills">
+    <tbody>
+      <tr><th>Languages</th><td>TypeScript, Python, Kotlin, Rust, Ruby, C#, VB.NET, Dart, Elixir, Clojure, SQL, Lua</td></tr>
+      <tr><th>Frontend</th><td>Next.js, React, Vue.js, AngularJS, Vite</td></tr>
+      <tr><th>Backend</th><td>FastAPI, Node.js, Hono, Spring, Ruby on Rails, Shopify API</td></tr>
+      <tr><th>Desktop / Windows</th><td>.NET Framework, Win32 API, Windowsアプリ</td></tr>
+      <tr><th>Auth</th><td>OAuth 2.0, OpenID Connect, BFF</td></tr>
+      <tr><th>Database</th><td>MySQL, PostgreSQL, Redis</td></tr>
+      <tr><th>Infrastructure</th><td>AWS, Docker, Google Cloud, Kubernetes, Ubuntu, Nginx, Ansible, AWS Amplify, iptables, KVM</td></tr>
+      <tr><th>CI / Testing</th><td>Vitest, Gauge, Gatling, Jenkins, Buildkite</td></tr>
+      <tr><th>Practices</th><td>要件定義, 設計, アーキテクチャ設計, ADR, MVP, スクラム / アジャイル, リファクタリング, 性能改善, 運用・保守</td></tr>
+      <tr><th>Network</th><td>L3/L7アクセス制御, DoS/DDoS対策, 負荷分散</td></tr>
+      <tr><th>AI</th><td>GitHub Copilot, Claude</td></tr>
+    </tbody>
+  </table>
+</section>
+
+
+<section>
+  <h2>強み</h2>
+  <ul class="bullets">
+      <li>フロントエンドからバックエンド、BFF、インフラまで一貫して設計・実装できる</li>
+      <li>要件が不確定な立ち上げフェーズで、プロトタイプとMVPによって合意形成を進められる</li>
+      <li>性能・保守性の改善を数値で推進できる（例: 月次バッチを約4時間から1時間強へ短縮）</li>
+      <li>ユーザーや現場のフィードバックを仕様・UIに反映し、継続利用されるプロダクトにつなげられる</li>
+  </ul>
+</section>
+
+
+<section>
+  <h2>職務経歴</h2>
+
+    <article class="job">
+      <div class="job-head">
+        <h3>社内用受注管理システムの開発</h3>
+        <span class="period">2025年 / 約2年</span>
+      </div>
+      <p class="meta"><span class="meta-label">役割:</span> フロントエンド / バックエンド <span class="meta-sep">｜</span> <span class="meta-label">工程:</span> 要件定義・設計・コーディング・テスト</p>
+      <p class="stack"><span class="meta-label">Stack:</span> TypeScript, Python, Next.js, FastAPI, MySQL, AWS, Docker, Vitest</p>
+      <ul class="bullets">
+          <li>既存システムの拡張性・運用コスト・ユーザビリティ改善を目的としたリプレイスを担当。</li>
+          <li>Next.js + TypeScript、FastAPI + Python、MySQL で再構築。Docker / AWS のステージング環境と Vitest の単体テストを整備。</li>
+          <li>72名・10チーム体制の中、7名チーム（アジャイルリーダー1名、開発6名）で機能開発。MVPの再定義と優先度付けで納期リスクに対応。</li>
+          <li>ADRで設計判断を文書化し、チームの設計方針を統一。他チームとAPI仕様の調整や結合テストも推進。</li>
+          <li>プロジェクト全体では納期遅延が発生したが、担当チームは計画的に開発を進め、設計品質・開発効率・テスト効率の改善に貢献。</li>
+      </ul>
+    </article>
+
+    <article class="job">
+      <div class="job-head">
+        <h3>認証認可システムと数理最適化アプリケーションの開発</h3>
+        <span class="period">2024年 / 約1年</span>
+      </div>
+      <p class="meta"><span class="meta-label">役割:</span> フロントエンド / バックエンド <span class="meta-sep">｜</span> <span class="meta-label">工程:</span> 設計・コーディング・テスト</p>
+      <p class="stack"><span class="meta-label">Stack:</span> TypeScript, Next.js, Vite, FastAPI, Hono, Redis, OAuth, OpenID Connect, Google Cloud, Docker</p>
+      <ul class="bullets">
+          <li>数理最適化SaaSのフロントエンドと、社内複数サービス向け認証認可基盤のBFFを担当。</li>
+          <li>Next.js / Vite + TypeScript でUIを実装。FastAPI / Hono でBFFを構築し、OAuth / OIDC による認証連携を実装。</li>
+          <li>Redisをキャッシュ層に導入し、Docker on Google Cloud で運用。スクラムでスプリントレビューとプランニングを実施。</li>
+          <li>セキュリティアドバイザーと連携して認証フローを設計。既存APIのバグ修正・リファクタリングも実施。</li>
+          <li>認証基盤は社内ログイン基盤として安定稼働。数理最適化サービスは凍結となったが、再開に向けたフロントエンド基盤を構築。</li>
+      </ul>
+    </article>
+
+    <article class="job">
+      <div class="job-head">
+        <h3>店舗設置型ECの開発</h3>
+        <span class="period">2023年 / 約半年</span>
+      </div>
+      <p class="meta"><span class="meta-label">役割:</span> フロントエンド / バックエンド <span class="meta-sep">｜</span> <span class="meta-label">工程:</span> 要件定義・設計・コーディング・テスト</p>
+      <p class="stack"><span class="meta-label">Stack:</span> TypeScript, Python, Next.js, Shopify API, AWS Amplify, Docker, Git, GitHub</p>
+      <ul class="bullets">
+          <li>店舗設置型サイネージECを、エンジニア1名（+PdM1名）で要件定義からテストまで担当。</li>
+          <li>Next.js + TypeScript、Python / Shopify API、AWS Amplify、Docker で構築。</li>
+          <li>要件変更が多い状況に対し、会議ごとに変更点と矛盾を整理。早期プロトタイプで画面イメージを共有し、合意形成を促進。</li>
+          <li>納品まで到達。顧客都合で凍結後も、次期開発の基盤となる要件・プロトタイプを提供。</li>
+      </ul>
+    </article>
+
+    <article class="job">
+      <div class="job-head">
+        <h3>某経済情報支援サービスの開発</h3>
+        <span class="period">2021年 / 2年以上</span>
+      </div>
+      <p class="meta"><span class="meta-label">役割:</span> フロントエンド / バックエンド <span class="meta-sep">｜</span> <span class="meta-label">工程:</span> 要件定義・設計・コーディング・テスト・運用/保守</p>
+      <p class="stack"><span class="meta-label">Stack:</span> Kotlin, TypeScript, Rust, Ruby, Python, Dart, Elixir, Clojure, Spring, React, Node.js, Vue.js, Ruby on Rails, MySQL, PostgreSQL, AWS, Google Cloud, Kubernetes, Docker, Jenkins, Buildkite</p>
+      <ul class="bullets">
+          <li>経済情報支援サービスで、要件定義から運用・保守まで一貫して担当。エンジニア100名超の組織で、3〜8名のチームに所属。</li>
+          <li>Kotlin / TypeScript / Rust / Ruby など多言語・多フレームワークで、多機能の実装とデータ取り込みバッチの開発・運用を担当。</li>
+          <li>月次数百万件のデータ取り込みバッチを再設計。サプライヤーごとの突合せ条件を整理し、並列処理を増やして実行時間を約4時間から1時間強（約1/3）に短縮。</li>
+          <li>複雑なロジックをリファクタリングし、ドキュメントを整備。新規メンバーのキャッチアップ時間を短縮。</li>
+          <li>本番反映の迅速化と安定稼働に貢献。保守性と開発体制の柔軟性を向上。</li>
+      </ul>
+    </article>
+
+    <article class="job">
+      <div class="job-head">
+        <h3>チャットツールおよび音声解析ツールの開発</h3>
+        <span class="period">2020年 / 約1年</span>
+      </div>
+      <p class="meta"><span class="meta-label">役割:</span> バックエンド / その他 <span class="meta-sep">｜</span> <span class="meta-label">工程:</span> 企画・要件定義・設計・コーディング・テスト・運用/保守</p>
+      <p class="stack"><span class="meta-label">Stack:</span> C#, VB.NET, .NET Framework, Win32 API, Windows</p>
+      <ul class="bullets">
+          <li>省庁内のコミュニケーション課題に対し、Windows向けチャットツールを単独で企画から運用・保守まで担当。</li>
+          <li>サーバ構築・DB利用不可の制約下で、共有ディレクトリ上のファイルに履歴を保存。Gitのコミット管理を参考にメッセージ単位でファイル化し、履歴増加時の読み込み遅延を抑制。</li>
+          <li>C# / VB.NET / .NET Framework / Win32 API で実装。音声解析ツールでは音声ファイルの再生機能を担当。</li>
+          <li>非エンジニアメンバーへのプログラミング基礎教育と実装方針の引き継ぎを実施。</li>
+          <li>コロナ禍の情報共有・勤務交代時の引き継ぎを効率化。規制解除後も利用が継続。</li>
+      </ul>
+    </article>
+
+    <article class="job">
+      <div class="job-head">
+        <h3>負荷軽減システムの研究（大学）</h3>
+        <span class="period">2016年 / 2年以上</span>
+      </div>
+      <p class="meta"><span class="meta-label">役割:</span> バックエンド / ネットワーク <span class="meta-sep">｜</span> <span class="meta-label">工程:</span> 企画・要件定義・設計・コーディング・テスト</p>
+      <p class="stack"><span class="meta-label">Stack:</span> Lua, Ruby, Nginx, Haka, Gatling, Ruby on Rails, PostgreSQL, Ansible, KVM, iptables, Ubuntu</p>
+      <ul class="bullets">
+          <li>アクセス集中やDoS/DDoSによる過負荷を防ぐ、L3/L7ハイブリッド負荷軽減システムを研究開発。</li>
+          <li>Nginx + Lua でL7のHTTPリクエスト制御、iptablesでL3のパケットフィルタリングを実装。ホワイトリストとCookieを組み合わせ、IP単位のレート制御を実現。</li>
+          <li>Ruby on Rails / PostgreSQL / Ansible / Gatling で検証環境を構築し、負荷試験で有効性を確認。</li>
+          <li>過負荷時の安定稼働を実験的に実証。サーバリソース使用量を抑えつつ、不正アクセスを効率的に遮断。</li>
+      </ul>
+    </article>
+</section>
+
+
+<section>
+  <h2>学歴</h2>
+  <div class="edu-item"><div class="edu-degree">大学院（修士課程）情報工学</div><div class="edu-meta">2019年修了</div></div>
+  <p class="edu-note">学生時代からLinux / CUI環境で開発。研究室のネットワーク構築や、2000人規模勉強会のネットワーク環境構築に従事。</p>
+</section>
+
+
+<section>
+  <h2>その他</h2>
+  <p><strong>生成AI:</strong> 日常的な情報収集・業務活用、GitHub Copilotによるコード補完、Claude等によるコード生成・レビュー・テスト・デバッグ</p>
+  <p><strong>外国語:</strong> なし</p>
+</section>
+
+  </main>
+</body>
+</html>
