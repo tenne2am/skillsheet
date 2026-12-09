@@ -9,6 +9,7 @@ Webエンジニア（フロントエンド / バックエンド）
 TypeScript / Python / Next.js / FastAPI を中心に、業務システムのリプレイス、認証認可基盤、
 EC、大規模データバッチの設計・開発・運用を経験。
 ユーザーからのフィードバックを起点に、保守性・性能・ユーザビリティを改善することを強みとする。
+さらに長期的な視点で保守・運用と機能拡張のコスト低減を目的とし、コードの可読性を意識した設計をすることができる。
 
 ## スキル
 **Languages** — **TypeScript**, **Python**, Kotlin, Rust, Ruby, C#, VB.NET, Dart, Elixir, Clojure, SQL, Lua
