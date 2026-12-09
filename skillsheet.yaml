@@ -8,8 +8,10 @@ profile:
   location: "" # 例: Tokyo, Japan
   email: ""
   github: "https://github.com/tenne2am"
-  portfolio: ""
-  links: []
+  portfolio: "https://tenne2am.github.io/"
+  links:
+    - label: Qiita
+      url: https://qiita.com/tenne
   # - label: LinkedIn
   #   url: https://linkedin.com/in/...
 
