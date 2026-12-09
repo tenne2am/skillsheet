@@ -56,7 +56,7 @@ def format_period(item: dict) -> str:
     return str(item.get("period") or "")
 
 
-def render_profile(profile: dict) -> str:
+def render_profile(profile: dict, *, show_name: bool = True) -> str:
     name = esc(profile.get("name") or "Your Name")
     title = esc(profile.get("title") or "")
     parts: list[str] = []
@@ -74,9 +74,10 @@ def render_profile(profile: dict) -> str:
         url = esc(link.get("url") or "#")
         parts.append(f'<a href="{url}">{label}</a>')
     contact = " · ".join(parts)
+    name_html = f"<h1>{name}</h1>" if show_name else ""
     return f"""
 <header class=\"page-header\">
-  <h1>{name}</h1>
+  {name_html}
   <p class=\"title\">{title}</p>
   {f'<p class=\"contact\">{contact}</p>' if contact else ''}
 </header>
@@ -345,14 +346,14 @@ def render_markdown(data: dict) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_html(data: dict) -> str:
+def render_html(data: dict, *, show_name: bool = True) -> str:
     profile = data.get("profile") or {}
     summary_raw = (data.get("summary") or "").strip()
     summary = "<br>".join(esc(line) for line in summary_raw.splitlines() if line.strip())
-    title = esc(profile.get("name") or "Skillsheet")
+    title = esc(profile.get("title") or "Skillsheet") if not show_name else esc(profile.get("name") or "Skillsheet")
     body = "\n".join(
         [
-            render_profile(profile),
+            render_profile(profile, show_name=show_name),
             f"<section><h2>職務要約</h2><p class=\"summary\">{summary}</p></section>" if summary else "",
             render_skills(data.get("skills") or []),
             render_strengths(data.get("strengths") or [], data.get("team_experience") or []),
@@ -920,7 +921,7 @@ def main() -> int:
     md_path.write_text(render_markdown(data), encoding="utf-8")
     print(f"wrote {md_path}")
 
-    html_path.write_text(render_html(data), encoding="utf-8")
+    html_path.write_text(render_html(data, show_name=False), encoding="utf-8")
     print(f"wrote {html_path}")
 
     if args.html_only:
