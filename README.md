@@ -13,7 +13,8 @@
 | `dist/skillsheet.docx` | 生成物（Word。提出・編集用） |
 | `dist/skillsheet.xlsx` | 生成物（Excel。項目の取捨選択・転記用） |
 | `scripts/render.py` | レンダラー |
-| `requirements.txt` | Python 依存関係 |
+| `pyproject.toml` | プロジェクト設定・依存関係 |
+| `requirements.txt` | Python 依存関係（pip 用） |
 | `skillsheet.template.md` | 以前の英語テンプレート（参考・未使用） |
 
 ## 使い方
@@ -47,6 +48,12 @@ python3 scripts/render.py --no-xlsx     # Excel をスキップ
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/render.py
+```
+
+`pyproject.toml` から入れる場合:
+
+```sh
+.venv/bin/pip install -e .
 ```
 
 Word / Excel のライブラリが見つからない場合、その形式だけスキップして他の生成物は出力します。
