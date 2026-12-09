@@ -911,7 +911,7 @@ def main() -> int:
     src = Path(args.src)
     data = yaml.safe_load(src.read_text(encoding="utf-8")) or {}
     DIST.mkdir(parents=True, exist_ok=True)
-    md_path = ROOT / "skillsheet.md"
+    md_path = DIST / "skillsheet.md"
     html_path = DIST / "skillsheet.html"
     pdf_path = DIST / "skillsheet.pdf"
     docx_path = DIST / "skillsheet.docx"
