@@ -38,6 +38,20 @@ def join(items: list[object] | None, sep: str = ", ") -> str:
     return sep.join(str(x) for x in items if x)
 
 
+def format_period(item: dict) -> str:
+    """Start/end term, falling back to a legacy free-form period."""
+    start = item.get("start")
+    end = item.get("end")
+    duration = item.get("duration")
+    if start and end:
+        start_s, end_s = str(start), str(end)
+        base = start_s if start_s == end_s else f"{start_s}〜{end_s}"
+        if duration:
+            base += f"（{duration}）"
+        return base
+    return str(item.get("period") or "")
+
+
 def render_profile(profile: dict) -> str:
     name = esc(profile.get("name") or "Your Name")
     title = esc(profile.get("title") or "")
@@ -138,7 +152,7 @@ def render_experience(experience: list[dict]) -> str:
     blocks = []
     for item in experience or []:
         project = esc(item.get("project"))
-        period = esc(item.get("period"))
+        period = esc(format_period(item))
         roles = esc(join(item.get("roles"), " / "))
         phases = esc(join(item.get("phases"), "・"))
         stack = esc(join(item.get("stack")))
@@ -274,7 +288,7 @@ def render_markdown(data: dict) -> str:
     if data.get("experience"):
         lines += ["## 職務経歴", ""]
         for job in data["experience"]:
-            lines.append(f"### {job.get('project')} — {job.get('period')}")
+            lines.append(f"### {job.get('project')} — {format_period(job)}")
             meta: list[str] = []
             if job.get("roles"):
                 meta.append(f"**役割:** {' / '.join(str(r) for r in job['roles'])}")

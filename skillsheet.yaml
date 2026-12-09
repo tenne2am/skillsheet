@@ -62,9 +62,12 @@ team_experience:
   - "単独担当: 店舗設置型ECの要件定義〜テスト、省庁向けチャットツールの企画〜運用"
   - "連携先: PMO、営業、外部セキュリティアドバイザー、非エンジニアメンバー"
 
+# 期間（start / end / duration）はスキルシートPDF（開発系）の記載に基づく
 experience:
   - project: 社内用受注管理システムの開発
-    period: "2025年 / 約2年"
+    start: "2025年5月"
+    end: "2026年10月"
+    duration: "1年6ヶ月"
     roles: [フロントエンド, バックエンド]
     phases: [要件定義, 設計, コーディング, テスト]
     stack: [TypeScript, Python, Next.js, FastAPI, MySQL, AWS, Docker, Vitest]
@@ -101,7 +104,9 @@ experience:
       - "プロジェクト全体では納期遅延が発生したが、担当チームは計画的に開発を進め、プロジェクトの安定した推進を支えた。"
 
   - project: 認証認可システムと数理最適化アプリケーションの開発
-    period: "2024年 / 約1年"
+    start: "2024年6月"
+    end: "2025年4月"
+    duration: "11ヶ月"
     roles: [フロントエンド, バックエンド]
     phases: [設計, コーディング, テスト]
     stack: [TypeScript, Next.js, Vite, FastAPI, Hono, Redis, OAuth, OpenID Connect, Google Cloud, Docker]
@@ -140,7 +145,9 @@ experience:
       - "認証認可システムは社内サービスのログイン基盤として安定稼働し、セキュリティ強化とユーザー利便性向上を実現。"
 
   - project: 店舗設置型ECの開発
-    period: "2023年 / 約半年"
+    start: "2023年11月"
+    end: "2024年5月"
+    duration: "7ヶ月"
     roles: [フロントエンド, バックエンド]
     phases: [要件定義, 設計, コーディング, テスト]
     stack: [TypeScript, Python, Next.js, Shopify API, AWS Amplify, Docker, Git, GitHub]
@@ -175,7 +182,9 @@ experience:
       - "顧客とのコミュニケーション改善・調整プロセスを通じて、顧客折衝力とプロジェクト推進力を向上。"
 
   - project: 某経済情報支援サービスの開発
-    period: "2021年 / 2年以上"
+    start: "2021年4月"
+    end: "2023年10月"
+    duration: "2年7ヶ月"
     roles: [フロントエンド, バックエンド]
     phases: [要件定義, 設計, コーディング, テスト, 運用/保守]
     stack: [Kotlin, TypeScript, Rust, Ruby, Python, Dart, Elixir, Clojure, Spring, React, Node.js, Vue.js, Ruby on Rails, MySQL, PostgreSQL, AWS, Google Cloud, Kubernetes, Docker, Jenkins, Buildkite]
@@ -213,7 +222,9 @@ experience:
       - "複雑なデータ処理ロジックの改善により保守性が向上し、新メンバーのキャッチアップ時間を短縮。開発体制の柔軟性と継続性を強化。"
 
   - project: チャットツールおよび音声解析ツールの開発
-    period: "2020年 / 約1年"
+    start: "2020年1月"
+    end: "2020年12月"
+    duration: "1年"
     roles: [バックエンド, その他]
     phases: [企画, 要件定義, 設計, コーディング, テスト, 運用/保守]
     stack: ["C#", "VB.NET", .NET Framework, Win32 API, Windows]
@@ -250,7 +261,9 @@ experience:
       - "共有ディレクトリを活用した独自の履歴管理方式により、環境制約下でも安定したコミュニケーションを実現。"
 
   - project: 負荷軽減システムの研究（大学）
-    period: "2016年 / 2年以上"
+    start: "2013年4月"
+    end: "2019年3月"
+    duration: "6年"
     roles: [バックエンド, ネットワーク]
     phases: [企画, 要件定義, 設計, コーディング, テスト]
     stack: [Lua, Ruby, Nginx, Haka, Gatling, Ruby on Rails, PostgreSQL, Ansible, KVM, iptables, Ubuntu]

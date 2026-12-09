@@ -40,7 +40,8 @@ python3 scripts/render.py --html-only
 - `skillsheet.md` と `dist/` は生成物です。直接編集せず、`skillsheet.yaml` を変更してください。
 - 氏名・所在地・連絡先は `profile` に記入してください。
 - `emphasis` に列挙した技術は、Markdown / HTML で太字になります。
-- 期間は転職ドラフトの「参加した年数 / 期間」に基づく目安です。
+- 期間は `スキルシート_tone.xlsx - スキルシート（開発系）.pdf` の記載（開始年月〜終了年月）に基づいています。
+  各プロジェクトの `start` / `end` / `duration` を編集すると、`2025年5月〜2026年10月（1年6ヶ月）` のように出力されます。
 - 各プロジェクトは `team`（チーム規模・構成）、`background`（背景）、`issues`（課題）、
   `architecture`（アーキテクチャ）、`improvements`（取り組み・改善）、`appeal`（アピール）、
   `results`（成果・価値）を箇条書きで記述できます。空の項目は出力されません。
