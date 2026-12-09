@@ -87,18 +87,51 @@ def render_skills(skills: list[dict]) -> str:
 """.format(rows="\n      ".join(rows))
 
 
-def render_strengths(strengths: list[str]) -> str:
-    if not strengths:
+def render_strengths(strengths: list[str], team_experience: list[str] | None = None) -> str:
+    if not strengths and not team_experience:
         return ""
-    lis = "\n      ".join(f"<li>{esc(s)}</li>" for s in strengths)
+    parts = []
+    if strengths:
+        lis = "\n      ".join(f"<li>{esc(s)}</li>" for s in strengths)
+        parts.append(f'<ul class="bullets">\n      {lis}\n  </ul>')
+    if team_experience:
+        lis = "\n      ".join(f"<li>{esc(s)}</li>" for s in team_experience)
+        parts.append(
+            '<h3 class="subhead">チームでの経験</h3>\n  <ul class="bullets">\n      '
+            + lis
+            + "\n  </ul>"
+        )
+    body = "\n  ".join(parts)
     return f"""
 <section>
   <h2>強み</h2>
-  <ul class=\"bullets\">
-      {lis}
-  </ul>
+  {body}
 </section>
 """
+
+
+DETAIL_FIELDS = [
+    ("team", "チーム規模・構成"),
+    ("background", "背景"),
+    ("issues", "課題"),
+    ("architecture", "アーキテクチャ"),
+    ("improvements", "取り組み・改善"),
+    ("appeal", "アピール"),
+    ("results", "成果・価値"),
+]
+
+
+def render_detail(label: str, items: list) -> str:
+    if not items:
+        return ""
+    lis = "\n        ".join(f"<li>{esc(x)}</li>" for x in items)
+    return f"""
+      <div class="detail">
+        <div class="detail-label">{esc(label)}</div>
+        <ul class="bullets">
+        {lis}
+        </ul>
+      </div>"""
 
 
 def render_experience(experience: list[dict]) -> str:
@@ -109,11 +142,18 @@ def render_experience(experience: list[dict]) -> str:
         roles = esc(join(item.get("roles"), " / "))
         phases = esc(join(item.get("phases"), "・"))
         stack = esc(join(item.get("stack")))
-        highlights = item.get("highlights") or []
-        hl = "\n          ".join(f"<li>{esc(h)}</li>" for h in highlights)
         meta = f'<span class="meta-label">役割:</span> {roles}'
         if phases:
             meta += f' <span class="meta-sep">｜</span> <span class="meta-label">工程:</span> {phases}'
+        overview_lines = [
+            line.strip()
+            for line in str(item.get("overview") or "").splitlines()
+            if line.strip()
+        ]
+        overview = esc("".join(overview_lines))
+        details = "".join(
+            render_detail(label, item.get(key) or []) for key, label in DETAIL_FIELDS
+        )
         blocks.append(
             f"""
     <article class=\"job\">
@@ -123,9 +163,8 @@ def render_experience(experience: list[dict]) -> str:
       </div>
       <p class=\"meta\">{meta}</p>
       <p class=\"stack\"><span class=\"meta-label\">Stack:</span> {stack}</p>
-      <ul class=\"bullets\">
-          {hl}
-      </ul>
+      {f'<p class="overview">{overview}</p>' if overview else ''}
+      {details}
     </article>"""
         )
     return """
@@ -222,9 +261,14 @@ def render_markdown(data: dict) -> str:
             lines.append(f"**{group.get('category', '')}** — " + ", ".join(items))
         lines.append("")
 
-    if data.get("strengths"):
+    if data.get("strengths") or data.get("team_experience"):
         lines.append("## 強み")
-        lines.extend(f"- {s}" for s in data["strengths"])
+        lines.extend(f"- {s}" for s in data.get("strengths") or [])
+        if data.get("strengths") and data.get("team_experience"):
+            lines.append("")
+        if data.get("team_experience"):
+            lines.append("### チームでの経験")
+            lines.extend(f"- {s}" for s in data.get("team_experience") or [])
         lines.append("")
 
     if data.get("experience"):
@@ -241,8 +285,21 @@ def render_markdown(data: dict) -> str:
             if job.get("stack"):
                 lines.append(f"**Stack:** {', '.join(str(s) for s in job['stack'])}")
             lines.append("")
-            lines.extend(f"- {h}" for h in job.get("highlights") or [])
-            lines.append("")
+            overview_lines = [
+                line.strip()
+                for line in str(job.get("overview") or "").splitlines()
+                if line.strip()
+            ]
+            if overview_lines:
+                lines.append("".join(overview_lines))
+                lines.append("")
+            for key, label in DETAIL_FIELDS:
+                items = job.get(key) or []
+                if not items:
+                    continue
+                lines.append(f"**{label}**")
+                lines.extend(f"- {x}" for x in items)
+                lines.append("")
 
     if data.get("education"):
         lines.append("## 学歴")
@@ -280,7 +337,7 @@ def render_html(data: dict) -> str:
             render_profile(profile),
             f"<section><h2>職務要約</h2><p class=\"summary\">{summary}</p></section>" if summary else "",
             render_skills(data.get("skills") or []),
-            render_strengths(data.get("strengths") or []),
+            render_strengths(data.get("strengths") or [], data.get("team_experience") or []),
             render_experience(data.get("experience") or []),
             render_education(data.get("education") or []),
             render_other(data.get("other") or {}),
@@ -334,23 +391,34 @@ def render_html(data: dict) -> str:
     .skills th {{ width: 150px; text-align: left; color: #374151; font-weight: 600; white-space: nowrap; }}
     .bullets {{ margin: 6px 0 0; padding-left: 18px; }}
     .bullets li {{ margin: 3px 0; }}
+    .subhead {{ margin: 12px 0 0; font-size: 13px; color: #374151; }}
     .job {{ padding: 14px 0; border-bottom: 1px solid #eef0f2; break-inside: avoid; }}
     .job:last-child {{ border-bottom: none; }}
     .job-head {{ display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }}
     .period {{ color: var(--muted); font-size: 13px; white-space: nowrap; }}
-    .meta, .stack {{ margin: 4px 0 0; font-size: 13px; color: #374151; }}
+    .meta, .stack, .overview {{ margin: 4px 0 0; font-size: 13px; color: #374151; }}
+    .overview {{ margin-top: 8px; }}
     .meta-label {{ color: var(--muted); }}
     .meta-sep {{ color: var(--muted); margin: 0 4px; }}
+    .detail {{ margin-top: 10px; }}
+    .detail-label {{ font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }}
+    .detail .bullets {{ margin-top: 2px; font-size: 13px; }}
     .edu-item {{ display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }}
     .edu-degree {{ font-weight: 600; }}
     .edu-meta {{ color: var(--muted); font-size: 13px; }}
     .edu-note {{ margin-top: 6px; color: #374151; font-size: 13px; }}
     @media print {{
-      body {{ background: #fff; font-size: 12.5px; line-height: 1.5; }}
+      body {{ background: #fff; font-size: 12px; line-height: 1.5; }}
       .page {{ margin: 0; max-width: none; padding: 0; box-shadow: none; }}
       a {{ color: inherit; }}
-      h2 {{ margin: 16px 0 6px; break-after: avoid; }}
-      .job {{ padding: 8px 0; break-inside: avoid; }}
+      h2 {{ margin: 14px 0 5px; break-after: avoid; }}
+      h3 {{ font-size: 14px; }}
+      .job {{ padding: 7px 0; break-inside: auto; }}
+      .job-head, .detail-label {{ break-after: avoid; }}
+      .detail {{ margin-top: 7px; break-inside: avoid; }}
+      .detail-label {{ font-size: 11px; }}
+      .detail .bullets {{ font-size: 12px; line-height: 1.45; }}
+      .meta, .stack, .overview {{ font-size: 12px; }}
       .skills th, .skills td {{ padding: 4px 6px; }}
     }}
     @page {{ margin: 12mm 11mm; size: A4; }}
