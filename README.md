@@ -7,7 +7,7 @@
 | ファイル | 役割 |
 |---|---|
 | `skillsheet.yaml` | **唯一の編集元**（プロフィール・スキル・職務経歴） |
-| `skillsheet.md` | 生成物（GitHub・求人サイト貼り付け用） |
+| `dist/skillsheet.md` | 生成物（GitHub・求人サイト貼り付け用） |
 | `dist/skillsheet.html` | 生成物（ブラウザ表示用） |
 | `dist/skillsheet.pdf` | 生成物（A4 / 6ページ） |
 | `dist/skillsheet.docx` | 生成物（Word。提出・編集用） |
@@ -58,9 +58,38 @@ python3 -m venv .venv
 
 Word / Excel のライブラリが見つからない場合、その形式だけスキップして他の生成物は出力します。
 
+## GitHub Pages で公開する
+
+`.github/workflows/pages.yml` が、`master` / `main` への push 時に
+`skillsheet.yaml` から HTML を生成し、`tenne2am/tenne2am.github.io` リポジトリへ
+`index.html` としてデプロイします。
+
+### 前提
+
+- 公開先リポジトリ: `tenne2am/tenne2am.github.io`（public）
+- `tenne2am/skillsheet` の Actions secret: `WRITE_TO_GITHUB_IO`
+  - `tenne2am.github.io` に対する Contents: Read and write 権限の PAT
+
+### 手順
+
+1. このリポジトリへ push する（または Actions から手動実行）
+2. `Deploy skillsheet to tenne2am.github.io` ワークフローが完了するのを確認する
+3. `tenne2am.github.io` の **Settings → Pages** で Source が
+   **Deploy from a branch** / `main` / `/ (root)` になっていることを確認する
+
+公開URL:
+
+```text
+https://tenne2am.github.io/
+```
+
+> 公開前に `skillsheet.yaml` の氏名・連絡先を確認してください。
+> 公開されるのは生成された `index.html` です。ソースの YAML / Markdown / PDF は
+> この `skillsheet` リポジトリ側の公開設定に従います。
+
 ## 編集時の注意
 
-- `skillsheet.md` と `dist/` は生成物です。直接編集せず、`skillsheet.yaml` を変更してください。
+- `dist/` 配下は生成物です。直接編集せず、`skillsheet.yaml` を変更してください。
 - 氏名・所在地・連絡先は `profile` に記入してください。
 - `emphasis` に列挙した技術は、Markdown / HTML で太字になります。
 - 期間は `スキルシート_tone.xlsx - スキルシート（開発系）.pdf` の記載（開始年月〜終了年月）に基づいています。

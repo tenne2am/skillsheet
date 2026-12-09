@@ -1,0 +1,44 @@
+name: Deploy skillsheet to tenne2am.github.io
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Render HTML
+        run: python scripts/render.py --html-only
+
+      - name: Prepare site
+        run: |
+          mkdir -p _site
+          cp dist/skillsheet.html _site/index.html
+          touch _site/.nojekyll
+
+      - name: Deploy to tenne2am.github.io
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.WRITE_TO_GITHUB_IO }}
+          external_repository: tenne2am/tenne2am.github.io
+          publish_branch: main
+          publish_dir: ./_site
+          commit_message: "deploy: ${{ github.sha }}"
