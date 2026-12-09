@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Render skillsheet.yaml to skillsheet.md, dist/skillsheet.html, dist/skillsheet.pdf.
+"""Render skillsheet.yaml to Markdown, HTML, PDF, Word, and Excel.
 
 Usage:
-  python3 scripts/render.py                # render md + html + pdf
-  python3 scripts/render.py --html-only    # render md + html (no pdf)
+  python3 scripts/render.py                # render md + html + pdf + docx + xlsx
+  python3 scripts/render.py --html-only    # render md + html only
+  python3 scripts/render.py --no-docx      # skip Word
+  python3 scripts/render.py --no-xlsx      # skip Excel
 
 Requires: python3, pyyaml. PDF requires google-chrome-stable (headless).
+Word/Excel require python-docx and openpyxl (see requirements.txt).
 """
 
 from __future__ import annotations
 
 import argparse
 import html
+import math
 import shutil
 import subprocess
 import sys
@@ -447,6 +451,440 @@ def render_html(data: dict) -> str:
 """
 
 
+def contact_text(profile: dict) -> str:
+    parts: list[str] = []
+    for key in ("location", "email"):
+        val = profile.get(key)
+        if val:
+            parts.append(str(val))
+    for key in ("github", "portfolio"):
+        val = profile.get(key)
+        if val:
+            parts.append(str(val))
+    for link in profile.get("links") or []:
+        label = link.get("label") or link.get("url")
+        url = link.get("url")
+        if label and url:
+            parts.append(f"{label}: {url}")
+        elif label:
+            parts.append(str(label))
+    return " · ".join(parts)
+
+
+def _docx_helpers():
+    """Import python-docx lazily so the other outputs still work without it."""
+    from docx import Document
+    from docx.enum.text import WD_TAB_ALIGNMENT
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm, Pt, RGBColor
+
+    return Document, WD_TAB_ALIGNMENT, OxmlElement, qn, Cm, Pt, RGBColor
+
+
+def render_docx(data: dict, path: Path) -> None:
+    try:
+        Document, WD_TAB_ALIGNMENT, OxmlElement, qn, Cm, Pt, RGBColor = _docx_helpers()
+    except ImportError as e:
+        raise RuntimeError("python-docx is required for Word output (pip install python-docx)") from e
+
+    font_name = "Yu Gothic"
+    ink, muted, accent, line_color = "1F2937", "6B7280", "0F766E", "D1D5DB"
+    emphasis = set(data.get("emphasis") or [])
+    profile = data.get("profile") or {}
+
+    doc = Document()
+    section = doc.sections[0]
+    section.page_width, section.page_height = Cm(21), Cm(29.7)
+    section.top_margin = section.bottom_margin = Cm(1.7)
+    section.left_margin = section.right_margin = Cm(1.8)
+
+    normal = doc.styles["Normal"]
+    normal.font.name = font_name
+    normal.font.size = Pt(10)
+    normal.paragraph_format.space_after = Pt(2)
+    normal.paragraph_format.line_spacing = 1.12
+    normal_rfonts = normal.element.get_or_add_rPr().get_or_add_rFonts()
+    normal_rfonts.set(qn("w:eastAsia"), font_name)
+
+    def clear_theme_fonts(rfonts):
+        for attr in ("asciiTheme", "eastAsiaTheme", "hAnsiTheme", "cstheme"):
+            key = qn(f"w:{attr}")
+            if key in rfonts.attrib:
+                del rfonts.attrib[key]
+
+    clear_theme_fonts(normal_rfonts)
+
+    for style_name, size, color in (
+        ("Heading 1", 12, accent),
+        ("Heading 2", 11.5, ink),
+    ):
+        style = doc.styles[style_name]
+        style.font.name = font_name
+        style.font.size = Pt(size)
+        style.font.bold = True
+        style.font.color.rgb = RGBColor.from_string(color)
+        style.paragraph_format.space_before = Pt(12 if style_name == "Heading 1" else 8)
+        style.paragraph_format.space_after = Pt(4)
+        style.paragraph_format.keep_with_next = True
+        style_rfonts = style.element.get_or_add_rPr().get_or_add_rFonts()
+        style_rfonts.set(qn("w:eastAsia"), font_name)
+        clear_theme_fonts(style_rfonts)
+
+    def fmt(run, size: float = 10, bold: bool = False, color: str = ink):
+        run.font.name = font_name
+        run.font.size = Pt(size)
+        run.bold = bold
+        run.font.color.rgb = RGBColor.from_string(color)
+        run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), font_name)
+
+    def para(text: str = "", size: float = 10, bold: bool = False, color: str = ink,
+             space_after: float = 2):
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(space_after)
+        if text:
+            fmt(p.add_run(text), size, bold, color)
+        return p
+
+    def bullet(text: object, size: float = 9.5):
+        p = doc.add_paragraph()
+        p.paragraph_format.left_indent = Cm(0.5)
+        p.paragraph_format.first_line_indent = Cm(-0.4)
+        p.paragraph_format.space_after = Pt(1)
+        fmt(p.add_run(f"・{text}"), size)
+
+    def rule():
+        p = doc.add_paragraph()
+        pPr = p._p.get_or_add_pPr()
+        pBdr = OxmlElement("w:pBdr")
+        bottom = OxmlElement("w:bottom")
+        bottom.set(qn("w:val"), "single")
+        bottom.set(qn("w:sz"), "6")
+        bottom.set(qn("w:space"), "1")
+        bottom.set(qn("w:color"), line_color)
+        pBdr.append(bottom)
+        pPr.append(pBdr)
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(5)
+
+    def section_heading(title: str):
+        p = doc.add_paragraph(title, style="Heading 1")
+        p.paragraph_format.keep_with_next = True
+
+    # Header
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(1)
+    fmt(p.add_run(profile.get("name") or "Your Name"), 21, True, ink)
+    if profile.get("title"):
+        para(str(profile["title"]), 11.5, True, ink, 2)
+    contact = contact_text(profile)
+    if contact:
+        para(contact, 9, False, muted, 3)
+    rule()
+
+    summary = (data.get("summary") or "").strip()
+    if summary:
+        section_heading("職務要約")
+        p = doc.add_paragraph()
+        lines = [ln.strip() for ln in summary.splitlines() if ln.strip()]
+        for i, line in enumerate(lines):
+            if i:
+                p.add_run().add_break()
+            fmt(p.add_run(line), 10)
+
+    if data.get("skills"):
+        section_heading("スキル")
+        for group in data["skills"]:
+            items = group.get("items") or []
+            if not items:
+                continue
+            p = doc.add_paragraph()
+            p.paragraph_format.space_after = Pt(1)
+            fmt(p.add_run(f"{group.get('category', '')}: "), 9.5, True, ink)
+            for i, item in enumerate(items):
+                if i:
+                    fmt(p.add_run(", "), 9.5)
+                fmt(p.add_run(str(item)), 9.5, str(item) in emphasis)
+
+    if data.get("strengths") or data.get("team_experience"):
+        section_heading("強み")
+        for strength in data.get("strengths") or []:
+            bullet(strength)
+        if data.get("team_experience"):
+            p = para("チームでの経験", 10, True, ink, 2)
+            p.paragraph_format.space_before = Pt(5)
+            p.paragraph_format.keep_with_next = True
+            for item in data["team_experience"]:
+                bullet(item)
+
+    if data.get("experience"):
+        section_heading("職務経歴")
+        for job in data["experience"]:
+            p = doc.add_paragraph(style="Heading 2")
+            p.paragraph_format.tab_stops.add_tab_stop(Cm(17.4), WD_TAB_ALIGNMENT.RIGHT)
+            fmt(p.add_run(str(job.get("project") or "")), 11.5, True, ink)
+            period = format_period(job)
+            if period:
+                fmt(p.add_run("\t" + period), 9, False, muted)
+
+            meta: list[str] = []
+            if job.get("roles"):
+                meta.append(f"役割: {' / '.join(str(r) for r in job['roles'])}")
+            if job.get("phases"):
+                meta.append(f"工程: {'・'.join(str(x) for x in job['phases'])}")
+            if meta:
+                p = doc.add_paragraph()
+                p.paragraph_format.space_after = Pt(1)
+                fmt(p.add_run(" ｜ ".join(meta)), 9, False, "374151")
+            if job.get("stack"):
+                p = doc.add_paragraph()
+                p.paragraph_format.space_after = Pt(2)
+                fmt(p.add_run("Stack: "), 9, True, muted)
+                fmt(p.add_run(", ".join(str(x) for x in job["stack"])), 9, False, "374151")
+
+            overview = "".join(
+                ln.strip() for ln in str(job.get("overview") or "").splitlines() if ln.strip()
+            )
+            if overview:
+                para(overview, 10, False, ink, 3)
+
+            for key, label in DETAIL_FIELDS:
+                items = job.get(key) or []
+                if not items:
+                    continue
+                p = doc.add_paragraph()
+                p.paragraph_format.space_before = Pt(5)
+                p.paragraph_format.space_after = Pt(1)
+                p.paragraph_format.keep_with_next = True
+                fmt(p.add_run(label), 9.5, True, accent)
+                for item in items:
+                    bullet(item)
+
+    if data.get("education"):
+        section_heading("学歴")
+        for edu in data["education"]:
+            p = doc.add_paragraph()
+            p.paragraph_format.tab_stops.add_tab_stop(Cm(17.4), WD_TAB_ALIGNMENT.RIGHT)
+            fmt(p.add_run(str(edu.get("degree") or "")), 10, True, ink)
+            if edu.get("graduated"):
+                fmt(p.add_run("\t" + str(edu["graduated"])), 9, False, muted)
+            for note in edu.get("notes") or []:
+                bullet(note, 9.5)
+
+    other = data.get("other") or {}
+    has_other = bool(other.get("ai_usage") or other.get("languages") or data.get("desired_roles"))
+    if has_other:
+        section_heading("その他")
+        if data.get("desired_roles"):
+            para(f"希望職種: {' / '.join(str(x) for x in data['desired_roles'])}", 9.5)
+        if other.get("ai_usage"):
+            para(f"生成AI: {'、'.join(str(x) for x in other['ai_usage'])}", 9.5)
+        languages = other.get("languages") or []
+        para(f"外国語: {'、'.join(str(x) for x in languages) if languages else 'なし'}", 9.5)
+
+    doc.save(path)
+
+
+def _xlsx_estimate_height(text: object, width: float = 100) -> float:
+    lines = 0
+    for part in str(text).split("\n"):
+        units = sum(2 if ord(ch) > 127 else 1 for ch in part)
+        lines += max(1, math.ceil(units / width))
+    return max(16, lines * 13.5 + 4)
+
+
+def render_xlsx(data: dict, path: Path) -> None:
+    try:
+        from openpyxl import Workbook
+        from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+        from openpyxl.worksheet.properties import PageSetupProperties
+    except ImportError as e:
+        raise RuntimeError("openpyxl is required for Excel output (pip install openpyxl)") from e
+
+    font_name = "Yu Gothic"
+    ink, muted, accent = "FF1F2937", "FF6B7280", "FF0F766E"
+    light, line = "FFF0FDFA", "FFD1D5DB"
+    emphasis = set(data.get("emphasis") or [])
+    profile = data.get("profile") or {}
+
+    body = Font(name=font_name, size=10, color=ink)
+    small = Font(name=font_name, size=9, color=ink)
+    small_muted = Font(name=font_name, size=9, color=muted)
+    bold = Font(name=font_name, size=10, color=ink, bold=True)
+    label_font = Font(name=font_name, size=9.5, color=accent, bold=True)
+    section_font = Font(name=font_name, size=11, color="FFFFFFFF", bold=True)
+    title_font = Font(name=font_name, size=20, color=ink, bold=True)
+    subtitle_font = Font(name=font_name, size=11.5, color=ink, bold=True)
+
+    top = Alignment(vertical="top", wrap_text=True)
+    top_right = Alignment(vertical="top", horizontal="right", wrap_text=True)
+    center = Alignment(vertical="center", wrap_text=True)
+
+    section_fill = PatternFill("solid", fgColor=accent)
+    job_fill = PatternFill("solid", fgColor=light)
+    thin_bottom = Border(bottom=Side(style="thin", color=line))
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Skillsheet"
+    ws.sheet_view.showGridLines = False
+    ws.sheet_view.zoomScale = 90
+    ws.sheet_properties.tabColor = accent
+    ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    ws.page_setup.orientation = "portrait"
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.print_options.horizontalCentered = True
+    ws.page_margins.left = 0.4
+    ws.page_margins.right = 0.4
+    ws.page_margins.top = 0.5
+    ws.page_margins.bottom = 0.5
+
+    for col, width in zip("ABCDE", (18, 30, 30, 30, 30)):
+        ws.column_dimensions[col].width = width
+
+    row = 1
+
+    def write(r: int, c1: int, c2: int, value: object, *, font=body, fill=None,
+              align=top, height: float | None = None):
+        if c2 > c1:
+            ws.merge_cells(start_row=r, start_column=c1, end_row=r, end_column=c2)
+        cell = ws.cell(row=r, column=c1, value=value)
+        cell.font = font
+        cell.alignment = align
+        if fill is not None:
+            cell.fill = fill
+        if height is not None:
+            ws.row_dimensions[r].height = height
+
+    def section(title: str):
+        nonlocal row
+        write(row, 1, 5, title, font=section_font, fill=section_fill, align=center, height=20)
+        row += 1
+
+    def labeled(label: str, value: object, *, value_font=body, fill=None):
+        nonlocal row
+        write(row, 1, 1, label, font=label_font, fill=fill)
+        write(row, 2, 5, value, font=value_font, fill=fill,
+              height=_xlsx_estimate_height(value))
+        row += 1
+
+    # Header
+    write(row, 1, 5, profile.get("name") or "Your Name", font=title_font, height=28)
+    row += 1
+    if profile.get("title"):
+        write(row, 1, 5, profile["title"], font=subtitle_font, height=19)
+        row += 1
+    contact = contact_text(profile)
+    if contact:
+        write(row, 1, 5, contact, font=small_muted, height=16)
+        row += 1
+    row += 1
+
+    summary = (data.get("summary") or "").strip()
+    if summary:
+        section("職務要約")
+        lines = [ln.strip() for ln in summary.splitlines() if ln.strip()]
+        text = "\n".join(lines)
+        write(row, 1, 5, text, font=body, height=_xlsx_estimate_height(text, 130))
+        row += 1
+        row += 1
+
+    if data.get("skills"):
+        section("スキル")
+        for group in data["skills"]:
+            items = group.get("items") or []
+            if not items:
+                continue
+            text = ", ".join(str(x) for x in items)
+            write(row, 1, 1, group.get("category", ""), font=bold)
+            write(row, 2, 5, text, font=small, height=_xlsx_estimate_height(text))
+            row += 1
+        row += 1
+
+    if data.get("strengths") or data.get("team_experience"):
+        section("強み")
+        first = True
+        for strength in data.get("strengths") or []:
+            write(row, 1, 1, "強み" if first else "", font=label_font)
+            write(row, 2, 5, f"・{strength}", font=body,
+                  height=_xlsx_estimate_height(f"・{strength}"))
+            row += 1
+            first = False
+        if data.get("team_experience"):
+            write(row, 1, 1, "チームでの経験", font=label_font)
+            write(row, 2, 5, "", font=small)
+            row += 1
+            for item in data["team_experience"]:
+                write(row, 1, 1, "", font=small)
+                write(row, 2, 5, f"・{item}", font=body,
+                      height=_xlsx_estimate_height(f"・{item}"))
+                row += 1
+        row += 1
+
+    if data.get("experience"):
+        section("職務経歴")
+        for job in data["experience"]:
+            write(row, 1, 3, job.get("project") or "", font=bold, fill=job_fill, height=20)
+            write(row, 4, 5, format_period(job), font=small_muted, fill=job_fill,
+                  align=top_right, height=20)
+            row += 1
+            meta: list[str] = []
+            if job.get("roles"):
+                meta.append(f"役割: {' / '.join(str(x) for x in job['roles'])}")
+            if job.get("phases"):
+                meta.append(f"工程: {'・'.join(str(x) for x in job['phases'])}")
+            if meta:
+                labeled("役割 / 工程", " ｜ ".join(meta), value_font=small)
+            if job.get("stack"):
+                labeled("Stack", ", ".join(str(x) for x in job["stack"]), value_font=small)
+            overview = "".join(
+                ln.strip() for ln in str(job.get("overview") or "").splitlines() if ln.strip()
+            )
+            if overview:
+                labeled("概要", overview)
+            for key, label in DETAIL_FIELDS:
+                items = job.get(key) or []
+                for i, item in enumerate(items):
+                    write(row, 1, 1, label if i == 0 else "", font=label_font)
+                    write(row, 2, 5, f"・{item}", font=body,
+                          height=_xlsx_estimate_height(f"・{item}"))
+                    row += 1
+            row += 1
+
+    if data.get("education"):
+        section("学歴")
+        for edu in data["education"]:
+            write(row, 1, 3, edu.get("degree") or "", font=bold, height=18)
+            write(row, 4, 5, edu.get("graduated") or "", font=small_muted, align=top_right,
+                  height=18)
+            row += 1
+            for note in edu.get("notes") or []:
+                write(row, 1, 1, "", font=small)
+                write(row, 2, 5, f"・{note}", font=body,
+                      height=_xlsx_estimate_height(f"・{note}"))
+                row += 1
+        row += 1
+
+    other = data.get("other") or {}
+    if other.get("ai_usage") or other.get("languages") or data.get("desired_roles"):
+        section("その他")
+        if data.get("desired_roles"):
+            labeled("希望職種", " / ".join(str(x) for x in data["desired_roles"]))
+        if other.get("ai_usage"):
+            labeled("生成AI", "、".join(str(x) for x in other["ai_usage"]))
+        languages = other.get("languages") or []
+        labeled("外国語", "、".join(str(x) for x in languages) if languages else "なし")
+
+    last_row = max(1, row - 1)
+    ws.print_area = f"A1:E{last_row}"
+    ws.print_title_rows = "1:3"
+    wb.properties.title = f"{profile.get('name') or 'Skillsheet'} - Skillsheet"
+    wb.properties.creator = "skillsheet"
+    wb.save(path)
+
+
 def render_pdf(html_path: Path, pdf_path: Path) -> None:
     chrome = shutil.which("google-chrome-stable") or shutil.which("google-chrome") or shutil.which("chromium-browser")
     if not chrome:
@@ -464,7 +902,9 @@ def render_pdf(html_path: Path, pdf_path: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--html-only", action="store_true", help="Skip PDF generation")
+    parser.add_argument("--html-only", action="store_true", help="Render only Markdown and HTML")
+    parser.add_argument("--no-docx", action="store_true", help="Skip Word (.docx) output")
+    parser.add_argument("--no-xlsx", action="store_true", help="Skip Excel (.xlsx) output")
     parser.add_argument("--src", default=str(SRC))
     args = parser.parse_args()
 
@@ -474,6 +914,8 @@ def main() -> int:
     md_path = ROOT / "skillsheet.md"
     html_path = DIST / "skillsheet.html"
     pdf_path = DIST / "skillsheet.pdf"
+    docx_path = DIST / "skillsheet.docx"
+    xlsx_path = DIST / "skillsheet.xlsx"
 
     md_path.write_text(render_markdown(data), encoding="utf-8")
     print(f"wrote {md_path}")
@@ -481,15 +923,36 @@ def main() -> int:
     html_path.write_text(render_html(data), encoding="utf-8")
     print(f"wrote {html_path}")
 
-    if not args.html_only:
+    if args.html_only:
+        return 0
+
+    failed = False
+
+    if not args.no_docx:
         try:
-            render_pdf(html_path, pdf_path)
-            print(f"wrote {pdf_path}")
+            render_docx(data, docx_path)
+            print(f"wrote {docx_path}")
         except Exception as e:
-            print(f"PDF generation skipped/failed: {e}", file=sys.stderr)
-            print("HTML was generated successfully.", file=sys.stderr)
-            return 1
-    return 0
+            print(f"Word generation skipped/failed: {e}", file=sys.stderr)
+            failed = True
+
+    if not args.no_xlsx:
+        try:
+            render_xlsx(data, xlsx_path)
+            print(f"wrote {xlsx_path}")
+        except Exception as e:
+            print(f"Excel generation skipped/failed: {e}", file=sys.stderr)
+            failed = True
+
+    try:
+        render_pdf(html_path, pdf_path)
+        print(f"wrote {pdf_path}")
+    except Exception as e:
+        print(f"PDF generation skipped/failed: {e}", file=sys.stderr)
+        print("HTML was generated successfully.", file=sys.stderr)
+        failed = True
+
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

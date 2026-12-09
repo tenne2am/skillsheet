@@ -1,6 +1,6 @@
 # skillsheet
 
-職務経歴の単一ソース（YAML）から、Markdown / HTML / PDF を生成します。
+職務経歴の単一ソース（YAML）から、Markdown / HTML / PDF / Word / Excel を生成します。
 
 ## 構成
 
@@ -10,7 +10,10 @@
 | `skillsheet.md` | 生成物（GitHub・求人サイト貼り付け用） |
 | `dist/skillsheet.html` | 生成物（ブラウザ表示用） |
 | `dist/skillsheet.pdf` | 生成物（A4 / 6ページ） |
+| `dist/skillsheet.docx` | 生成物（Word。提出・編集用） |
+| `dist/skillsheet.xlsx` | 生成物（Excel。項目の取捨選択・転記用） |
 | `scripts/render.py` | レンダラー |
+| `requirements.txt` | Python 依存関係 |
 | `skillsheet.template.md` | 以前の英語テンプレート（参考・未使用） |
 
 ## 使い方
@@ -22,18 +25,31 @@
 python3 scripts/render.py
 ```
 
-3. `dist/skillsheet.pdf` を確認する
+3. `dist/` 配下の PDF / Word / Excel を確認する
 
-HTML だけ生成する場合:
+一部だけ生成する場合:
 
 ```sh
-python3 scripts/render.py --html-only
+python3 scripts/render.py --html-only   # Markdown + HTML のみ
+python3 scripts/render.py --no-docx     # Word をスキップ
+python3 scripts/render.py --no-xlsx     # Excel をスキップ
 ```
 
 ## 必要環境
 
-- Python 3 + PyYAML
+- Python 3
 - PDF 生成: Google Chrome / Chromium（`google-chrome-stable` などを自動検出）
+- Word / Excel 生成: `python-docx`, `openpyxl`
+
+依存関係は venv に入れるのがおすすめです。
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/render.py
+```
+
+Word / Excel のライブラリが見つからない場合、その形式だけスキップして他の生成物は出力します。
 
 ## 編集時の注意
 

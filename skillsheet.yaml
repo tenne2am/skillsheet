@@ -1,6 +1,6 @@
 # Skillsheet (YAML source)
 # Edit this file, then run: python3 scripts/render.py
-# Output: skillsheet.md, dist/skillsheet.html, dist/skillsheet.pdf
+# Output: skillsheet.md, dist/skillsheet.html, dist/skillsheet.pdf, .docx, .xlsx
 
 profile:
   name: "氏名（要記入）"
