@@ -74,12 +74,17 @@ def render_profile(profile: dict, *, show_name: bool = True) -> str:
         url = esc(link.get("url") or "#")
         parts.append(f'<a href="{url}">{label}</a>')
     contact = " · ".join(parts)
-    name_html = f"<h1>{name}</h1>" if show_name else ""
+    blocks: list[str] = []
+    if show_name:
+        blocks.append(f"<h1>{name}</h1>")
+    if title:
+        blocks.append(f'<p class="title">{title}</p>')
+    if contact:
+        blocks.append(f'<p class="contact">{contact}</p>')
+    inner = "\n  ".join(blocks)
     return f"""
 <header class=\"page-header\">
-  {name_html}
-  <p class=\"title\">{title}</p>
-  {f'<p class=\"contact\">{contact}</p>' if contact else ''}
+  {inner}
 </header>
 """
 
@@ -906,6 +911,11 @@ def main() -> int:
     parser.add_argument("--html-only", action="store_true", help="Render only Markdown and HTML")
     parser.add_argument("--no-docx", action="store_true", help="Skip Word (.docx) output")
     parser.add_argument("--no-xlsx", action="store_true", help="Skip Excel (.xlsx) output")
+    parser.add_argument(
+        "--public",
+        action="store_true",
+        help="Also write dist/index.html without the profile name (for GitHub Pages)",
+    )
     parser.add_argument("--src", default=str(SRC))
     args = parser.parse_args()
 
@@ -921,8 +931,13 @@ def main() -> int:
     md_path.write_text(render_markdown(data), encoding="utf-8")
     print(f"wrote {md_path}")
 
-    html_path.write_text(render_html(data, show_name=False), encoding="utf-8")
+    html_path.write_text(render_html(data), encoding="utf-8")
     print(f"wrote {html_path}")
+
+    if args.public:
+        index_path = DIST / "index.html"
+        index_path.write_text(render_html(data, show_name=False), encoding="utf-8")
+        print(f"wrote {index_path}")
 
     if args.html_only:
         return 0

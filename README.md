@@ -9,6 +9,7 @@
 | `skillsheet.yaml` | **唯一の編集元**（プロフィール・スキル・職務経歴） |
 | `dist/skillsheet.md` | 生成物（GitHub・求人サイト貼り付け用） |
 | `dist/skillsheet.html` | 生成物（ブラウザ表示用） |
+| `dist/index.html` | 生成物（GitHub Pages 公開用・氏名なし。`--public` で生成） |
 | `dist/skillsheet.pdf` | 生成物（A4 / 6ページ） |
 | `dist/skillsheet.docx` | 生成物（Word。提出・編集用） |
 | `dist/skillsheet.xlsx` | 生成物（Excel。項目の取捨選択・転記用） |
@@ -34,7 +35,11 @@ python3 scripts/render.py
 python3 scripts/render.py --html-only   # Markdown + HTML のみ
 python3 scripts/render.py --no-docx     # Word をスキップ
 python3 scripts/render.py --no-xlsx     # Excel をスキップ
+python3 scripts/render.py --public      # 氏名なしの dist/index.html も生成（GitHub Pages 用）
 ```
+
+`dist/skillsheet.html` / PDF / Word / Excel には氏名が入り、
+`dist/index.html` だけ氏名を除いた公開用ページになります。
 
 ## 必要環境
 

@@ -26,12 +26,12 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Render HTML
-        run: python scripts/render.py --html-only
+        run: python scripts/render.py --html-only --public
 
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp dist/skillsheet.html _site/index.html
+          cp dist/index.html _site/index.html
           touch _site/.nojekyll
 
       - name: Deploy to tenne2am.github.io
