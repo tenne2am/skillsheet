@@ -12,8 +12,8 @@ profile:
   links:
     - label: Qiita
       url: https://qiita.com/tenne
-  # - label: LinkedIn
-  #   url: https://linkedin.com/in/...
+    - label: LinkedIn
+      url: https://jp.linkedin.com/in/tenne
 
 summary: |
   2020年からWebエンジニアとして、フロントエンド・バックエンド・BFF・インフラまで一貫して担当。
