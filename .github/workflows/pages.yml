@@ -31,7 +31,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp dist/index.html _site/index.html
+          cp dist/summary.html _site/index.html
           touch _site/.nojekyll
 
       - name: Deploy to tenne2am.github.io
