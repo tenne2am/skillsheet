@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Webエンジニア（フロントエンド / バックエンド） - Summary</title>
+  <style>
+    :root {
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --bg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f3f4f6;
+      color: var(--ink);
+      font: 14px/1.65 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+    }
+    .page {
+      max-width: 980px;
+      margin: 24px auto;
+      background: var(--bg);
+      padding: 40px 44px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: .02em; }
+    h2 {
+      margin: 30px 0 10px;
+      font-size: 15px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 4px;
+      letter-spacing: .04em;
+    }
+    p { margin: 0 0 8px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .hero { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+    .hero-main { flex: 1 1 320px; }
+    .title { margin-top: 4px; font-size: 15px; font-weight: 600; }
+    .contact { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-link {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f9fafb;
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(132px, 1fr)); gap: 10px; flex: 1 1 540px; }
+    .stat { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: #f9fafb; padding: 10px 12px; }
+    .stat-value { font-size: 18px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+    .stat-label { font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+    .stat-sub { font-size: 11px; color: var(--muted); }
+    .summary { margin-top: 4px; white-space: pre-line; }
+    .table-wrap { overflow-x: auto; }
+    table.timeline { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.timeline th, table.timeline td { padding: 8px 10px; vertical-align: top; border-bottom: 1px solid #eef0f2; text-align: left; }
+    table.timeline thead th { font-size: 11px; color: var(--muted); letter-spacing: .06em; background: #f9fafb; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    table.timeline .period { white-space: nowrap; }
+    table.timeline .period .dur { display: block; font-size: 11px; color: var(--muted); }
+    table.timeline .proj { font-weight: 600; }
+    table.timeline .overview { margin-top: 3px; font-size: 12px; color: var(--muted); }
+    table.timeline .role { font-size: 12px; white-space: nowrap; min-width: 118px; }
+    table.timeline .stack { font-size: 12px; color: #374151; }
+    table.timeline .result { font-size: 12px; }
+    .bullets { margin: 6px 0 0; padding-left: 18px; }
+    .bullets li { margin: 3px 0; }
+    .like-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .like-list li { border: 1px solid var(--line); background: var(--accent-soft); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+    .outputs { list-style: none; margin: 6px 0 0; padding: 0; }
+    .outputs li { padding: 7px 0; border-bottom: 1px solid #eef0f2; }
+    .outputs li:last-child { border-bottom: none; }
+    .outputs .desc { display: block; font-size: 12px; color: var(--muted); }
+    .skill-group { margin-top: 10px; }
+    .skill-cat { font-size: 12px; font-weight: 700; color: #374151; letter-spacing: .04em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f9fafb;
+      font-size: 12px;
+      color: #374151;
+    }
+    .chip.emph { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .chip-count { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 8px; background: rgba(0,0,0,.08); font-size: 10px; }
+    .chip.emph .chip-count { background: rgba(255,255,255,.28); }
+    .footnote { margin-top: 26px; font-size: 11px; color: var(--muted); }
+    @media print {
+      body { background: #fff; font-size: 12px; line-height: 1.5; }
+      .page { margin: 0; max-width: none; padding: 0; box-shadow: none; }
+      a { color: inherit; }
+      h2 { margin: 16px 0 6px; break-after: avoid; }
+      .stat-value { font-size: 16px; }
+      table.timeline th, table.timeline td { padding: 5px 6px; font-size: 11px; }
+      .chip-link, .chip, .like-list li { font-size: 11px; }
+    }
+    @page { margin: 12mm 11mm; size: A4; }
+  </style>
+</head>
+<body>
+  <main class="page">
+  <header class="hero">
+    <div class="hero-main">
+      <h1>Webエンジニア（フロントエンド / バックエンド）</h1>
+      
+      <div class="contact">
+      <a class="chip-link" href="https://github.com/tenne2am">https://github.com/tenne2am</a> <a class="chip-link" href="https://tenne2am.github.io/">https://tenne2am.github.io/</a> <a class="chip-link" href="https://qiita.com/tenne">Qiita</a> <a class="chip-link" href="https://jp.linkedin.com/in/tenne">LinkedIn</a>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-value">6年10ヶ月</div><div class="stat-label">エンジニア歴</div><div class="stat-sub">2020年1月〜2026年10月</div></div>
+      <div class="stat"><div class="stat-value">13年7ヶ月</div><div class="stat-label">総経験期間</div><div class="stat-sub">2013年4月〜2026年10月</div></div>
+      <div class="stat"><div class="stat-value">6件</div><div class="stat-label">プロジェクト</div><div class="stat-sub">職務経歴</div></div>
+      <div class="stat"><div class="stat-value">46種類</div><div class="stat-label">経験技術</div><div class="stat-sub">使用経験のある技術</div></div>
+    </div>
+  </header>
+<section>
+  <h2>職務要約</h2>
+  <p class="summary">2020年からWebエンジニアとして、フロントエンド・バックエンド・BFF・インフラまで一貫して担当。
+TypeScript / Python / Next.js / FastAPI を中心に、業務システムのリプレイス、認証認可基盤、
+EC、大規模データバッチの設計・開発・運用を経験。
+ユーザーからのフィードバックを起点に、保守性・性能・ユーザビリティを改善することを強みとする。
+さらに長期的な視点で保守・運用と機能拡張のコスト低減を目的とし、コードの可読性を意識した設計をすることができる。</p>
+  <h2>職務経歴サマリ</h2>
+  <div class="table-wrap">
+    <table class="timeline">
+      <thead>
+        <tr><th>期間</th><th>プロジェクト</th><th>役割</th><th>使用技術</th><th>主な成果</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="period">2025年5月〜2026年10月<span class="dur">1年6ヶ月</span></td><td><div class="proj">社内用受注管理システムの開発</div><div class="overview">既存の社内用受注管理システムの拡張性向上・運用コスト削減・ユーザビリティ改善を目的としたリプレイス開発。フロントエンドとバックエンドを一貫して担当した。</div></td><td class="role">フロントエンド / バックエンド</td><td class="stack">TypeScript, Python, Next.js, FastAPI, MySQL, AWS, Docker, Vitest</td><td class="result">MVPの見直しと優先度付けにより各機能の作業時間を短縮し、優先度の高い要件へ柔軟に対応できるようになった。</td></tr>
+        <tr><td class="period">2024年6月〜2025年4月<span class="dur">11ヶ月</span></td><td><div class="proj">認証認可システムと数理最適化アプリケーションの開発</div><div class="overview">数理最適化SaaSと、社内複数サービス向けの認証認可システムの開発。フロントエンドとBFFの設計・開発・テストを担当した。</div></td><td class="role">フロントエンド / バックエンド</td><td class="stack">TypeScript, Next.js, Vite, FastAPI, Hono, Redis, OAuth, OpenID Connect, Google Cloud, Docker</td><td class="result">数理最適化サービスはユーザー獲得に至らず一時凍結となったが、高品質なフロントエンド設計・実装により、将来の再開に向けた基盤を構築。</td></tr>
+        <tr><td class="period">2023年11月〜2024年5月<span class="dur">7ヶ月</span></td><td><div class="proj">店舗設置型ECの開発</div><div class="overview">店舗設置型のサイネージECサイトの開発。要件定義からテストまで全工程を担当し、プロトタイプ作成まで推進した。</div></td><td class="role">フロントエンド / バックエンド</td><td class="stack">TypeScript, Python, Next.js, Shopify API, AWS Amplify, Docker, Git, GitHub</td><td class="result">要件を固めた上でプロトタイプを作成し、納品まで到達。顧客のビジネスニーズに即した製品イメージを具現化。</td></tr>
+        <tr><td class="period">2021年4月〜2023年10月<span class="dur">2年7ヶ月</span></td><td><div class="proj">某経済情報支援サービスの開発</div><div class="overview">経済情報支援サービスの開発・運用。要件定義から運用・保守まで一貫して担当し、大規模データ取り込みバッチの性能改善と安定運用を実現した。</div></td><td class="role">フロントエンド / バックエンド</td><td class="stack">Kotlin, TypeScript, Rust, Ruby, Python, Dart, Elixir, Clojure, Spring, React, Node.js, Vue.js, Ruby on Rails, MySQL, PostgreSQL, AWS, Google Cloud, Kubernetes, Docker, Jenkins, Buildkite</td><td class="result">バッチ処理の実行時間を約4時間から1時間強へ短縮（約1/3）。データ取り込み期間を大幅に削減。</td></tr>
+        <tr><td class="period">2020年1月〜2020年12月<span class="dur">1年</span></td><td><div class="proj">チャットツールおよび音声解析ツールの開発</div><div class="overview">コロナ禍の省庁内コミュニケーション課題を解決するため、チャットツールと音声解析ツールをWindowsアプリとして開発した。</div></td><td class="role">バックエンド / その他</td><td class="stack">C#, VB.NET, .NET Framework, Win32 API, Windows</td><td class="result">コロナ禍の職員間コミュニケーションを円滑化し、情報共有や勤務交代時の引き継ぎを効率化。</td></tr>
+        <tr><td class="period">2013年4月〜2019年3月<span class="dur">6年</span></td><td><div class="proj">負荷軽減システムの研究（大学）</div><div class="overview">アクセス集中によるWebサービスの過負荷を防ぐため、L3/L7レベルでの負荷軽減システムを研究開発。企画から実装・検証まで単独で担当した。</div></td><td class="role">バックエンド / ネットワーク</td><td class="stack">Lua, Ruby, Nginx, Haka, Gatling, Ruby on Rails, PostgreSQL, Ansible, KVM, iptables, Ubuntu</td><td class="result">多重化とL3/L7のアクセス制御により、従来比でサーバリソース使用量を抑制しつつ、不正アクセスを効率的に遮断。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section>
+  <h2>アピールポイント</h2>
+  <ul class="bullets">
+      <li>フロントエンドからバックエンド、BFF、インフラまで一貫して設計・実装できる</li>
+      <li>要件が不確定な立ち上げフェーズで、プロトタイプとMVPによって合意形成を進められる</li>
+      <li>性能・保守性の改善を数値で推進できる（例: 月次バッチを約4時間から1時間強へ短縮）</li>
+      <li>ユーザーや現場のフィードバックを仕様・UIに反映し、継続利用されるプロダクトにつなげられる</li>
+    </ul>
+</section>
+<section>
+  <h2>好きな技術・こと</h2>
+  <ul class="like-list">
+      <li>TypeScript / Python で型安全かつ読みやすいコードを書くこと</li>
+      <li>ユーザーのフィードバックを起点に、UI・性能・保守性を改善すること</li>
+      <li>複雑なロジックをリファクタリングし、新メンバーが理解できる構造にすること</li>
+      <li>新技術を小さなプロトタイプで検証し、チームに知見を共有すること</li>
+      <li>要件が不確定な立ち上げフェーズで、MVP まで形にすること</li>
+    </ul>
+</section>
+<section>
+  <h2>アウトプット</h2>
+  <ul class="outputs">
+      <li><a href="https://tenne2am.github.io/">Portfolio</a><span class="desc">制作物・プロジェクトの一覧</span></li>
+      <li><a href="https://github.com/tenne2am">GitHub</a><span class="desc">オープンソース・サンプルコード</span></li>
+      <li><a href="https://qiita.com/tenne">Qiita</a><span class="desc">技術記事</span></li>
+      <li><a href="https://jp.linkedin.com/in/tenne">LinkedIn</a><span class="desc">職務経歴・スキルの詳細</span></li>
+    </ul>
+</section>
+<section>
+  <h2>経験技術</h2>
+    <div class="skill-group"><div class="skill-cat">Languages</div><div class="chips"><span class="chip emph">TypeScript<span class="chip-count">4</span></span> <span class="chip emph">Python<span class="chip-count">3</span></span> <span class="chip">Kotlin<span class="chip-count">1</span></span> <span class="chip">Rust<span class="chip-count">1</span></span> <span class="chip">Ruby<span class="chip-count">2</span></span> <span class="chip">C#<span class="chip-count">1</span></span> <span class="chip">VB.NET<span class="chip-count">1</span></span> <span class="chip">Dart<span class="chip-count">1</span></span> <span class="chip">Elixir<span class="chip-count">1</span></span> <span class="chip">Clojure<span class="chip-count">1</span></span> <span class="chip">SQL</span> <span class="chip">Lua<span class="chip-count">1</span></span></div></div>
+    <div class="skill-group"><div class="skill-cat">Frontend</div><div class="chips"><span class="chip emph">Next.js<span class="chip-count">3</span></span> <span class="chip emph">React<span class="chip-count">1</span></span> <span class="chip">Vue.js<span class="chip-count">1</span></span> <span class="chip">AngularJS</span> <span class="chip">Vite<span class="chip-count">1</span></span></div></div>
+    <div class="skill-group"><div class="skill-cat">Backend</div><div class="chips"><span class="chip emph">FastAPI<span class="chip-count">2</span></span> <span class="chip emph">Node.js<span class="chip-count">1</span></span> <span class="chip">Hono<span class="chip-count">1</span></span> <span class="chip">Spring<span class="chip-count">1</span></span> <span class="chip">Ruby on Rails<span class="chip-count">2</span></span> <span class="chip">Shopify API<span class="chip-count">1</span></span></div></div>
+    <div class="skill-group"><div class="skill-cat">Desktop / Windows</div><div class="chips"><span class="chip">.NET Framework<span class="chip-count">1</span></span> <span class="chip">Win32 API<span class="chip-count">1</span></span> <span class="chip">Windowsアプリ</span></div></div>
+    <div class="skill-group"><div class="skill-cat">Auth</div><div class="chips"><span class="chip">OAuth 2.0</span> <span class="chip">OpenID Connect<span class="chip-count">1</span></span> <span class="chip">BFF</span></div></div>
+    <div class="skill-group"><div class="skill-cat">Database</div><div class="chips"><span class="chip">MySQL<span class="chip-count">2</span></span> <span class="chip">PostgreSQL<span class="chip-count">2</span></span> <span class="chip">Redis<span class="chip-count">1</span></span></div></div>
+    <div class="skill-group"><div class="skill-cat">Infrastructure</div><div class="chips"><span class="chip emph">AWS<span class="chip-count">2</span></span> <span class="chip emph">Docker<span class="chip-count">4</span></span> <span class="chip">Google Cloud<span class="chip-count">2</span></span> <span class="chip">Kubernetes<span class="chip-count">1</span></span> <span class="chip">Ubuntu<span class="chip-count">1</span></span> <span class="chip">Nginx<span class="chip-count">1</span></span> <span class="chip">Ansible<span class="chip-count">1</span></span> <span class="chip">AWS Amplify<span class="chip-count">1</span></span> <span class="chip">iptables<span class="chip-count">1</span></span> <span class="chip">KVM<span class="chip-count">1</span></span></div></div>
+    <div class="skill-group"><div class="skill-cat">CI / Testing</div><div class="chips"><span class="chip">Vitest<span class="chip-count">1</span></span> <span class="chip">Gauge</span> <span class="chip">Gatling<span class="chip-count">1</span></span> <span class="chip">Jenkins<span class="chip-count">1</span></span> <span class="chip">Buildkite<span class="chip-count">1</span></span></div></div>
+    <div class="skill-group"><div class="skill-cat">Practices</div><div class="chips"><span class="chip">要件定義</span> <span class="chip">設計</span> <span class="chip">アーキテクチャ設計</span> <span class="chip">ADR</span> <span class="chip">MVP</span> <span class="chip">スクラム / アジャイル</span> <span class="chip">リファクタリング</span> <span class="chip">性能改善</span> <span class="chip">運用・保守</span></div></div>
+    <div class="skill-group"><div class="skill-cat">Network</div><div class="chips"><span class="chip">L3/L7アクセス制御</span> <span class="chip">DoS/DDoS対策</span> <span class="chip">負荷分散</span></div></div>
+    <div class="skill-group"><div class="skill-cat">AI</div><div class="chips"><span class="chip">GitHub Copilot</span> <span class="chip">Claude</span></div></div>
+    <div class="skill-group"><div class="skill-cat">その他使用技術</div><div class="chips"><span class="chip">OAuth<span class="chip-count">1</span></span> <span class="chip">Git<span class="chip-count">1</span></span> <span class="chip">GitHub<span class="chip-count">1</span></span> <span class="chip">Windows<span class="chip-count">1</span></span> <span class="chip">Haka<span class="chip-count">1</span></span></div></div>
+</section>
+  <p class="footnote">generated from skillsheet.yaml by scripts/render.py</p>
+  </main>
+</body>
+</html>

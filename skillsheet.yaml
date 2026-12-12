@@ -26,6 +26,30 @@ desired_roles:
   - バックエンドエンジニア
   - フロントエンドエンジニア
 
+# dist/summary.html（サマリページ）用の項目
+# 好きな技術・こと（文字列、または {label, url}）
+likes:
+  - "TypeScript / Python で型安全かつ読みやすいコードを書くこと"
+  - "ユーザーのフィードバックを起点に、UI・性能・保守性を改善すること"
+  - "複雑なロジックをリファクタリングし、新メンバーが理解できる構造にすること"
+  - "新技術を小さなプロトタイプで検証し、チームに知見を共有すること"
+  - "要件が不確定な立ち上げフェーズで、MVP まで形にすること"
+
+# アウトプット（記事・制作物・登壇など、URL を付けて列挙）
+outputs:
+  - label: Portfolio
+    url: "https://tenne2am.github.io/"
+    description: 制作物・プロジェクトの一覧
+  - label: GitHub
+    url: "https://github.com/tenne2am"
+    description: オープンソース・サンプルコード
+  - label: Qiita
+    url: "https://qiita.com/tenne"
+    description: 技術記事
+  - label: LinkedIn
+    url: "https://jp.linkedin.com/in/tenne"
+    description: 職務経歴・スキルの詳細
+
 # スキル一覧で太字にする主要技術（Markdown/HTML の見た目用）
 emphasis: [TypeScript, Python, Next.js, FastAPI, React, Node.js, AWS, Docker]
 
@@ -264,6 +288,7 @@ experience:
       - "共有ディレクトリを活用した独自の履歴管理方式により、環境制約下でも安定したコミュニケーションを実現。"
 
   - project: 負荷軽減システムの研究（大学）
+    professional: false # 学生時代の研究。エンジニア歴（summary.html の「エンジニア歴」）には含めない
     start: "2013年4月"
     end: "2019年3月"
     duration: "6年"

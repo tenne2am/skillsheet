@@ -2,8 +2,8 @@
 """Render skillsheet.yaml to Markdown, HTML, PDF, Word, and Excel.
 
 Usage:
-  python3 scripts/render.py                # render md + html + pdf + docx + xlsx
-  python3 scripts/render.py --html-only    # render md + html only
+  python3 scripts/render.py                # render md + html + summary + pdf + docx + xlsx
+  python3 scripts/render.py --html-only    # render md + html + summary only
   python3 scripts/render.py --no-docx      # skip Word
   python3 scripts/render.py --no-xlsx      # skip Excel
 
@@ -16,9 +16,11 @@ from __future__ import annotations
 import argparse
 import html
 import math
+import re
 import shutil
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 try:
@@ -54,6 +56,91 @@ def format_period(item: dict) -> str:
             base += f"（{duration}）"
         return base
     return str(item.get("period") or "")
+
+
+YM_RE = re.compile(r"(\d{4})\s*年\s*(\d{1,2})?\s*月?")
+
+
+def parse_ym(value: object) -> tuple[int, int] | None:
+    """Parse '2025年5月' style strings into (year, month)."""
+    if not value:
+        return None
+    m = YM_RE.search(str(value))
+    if not m:
+        return None
+    year = int(m.group(1))
+    month = int(m.group(2) or 1)
+    if not 1 <= month <= 12:
+        month = 1
+    return (year, month)
+
+
+def format_months(months: int) -> str:
+    months = max(1, int(months))
+    years, rem = divmod(months, 12)
+    if years and rem:
+        return f"{years}年{rem}ヶ月"
+    if years:
+        return f"{years}年"
+    return f"{rem}ヶ月"
+
+
+def span_of(jobs: list[dict] | None, *, professional_only: bool = False) -> dict | None:
+    """Career span (inclusive months) across jobs with start/end dates."""
+    starts: list[tuple[int, int]] = []
+    ends: list[tuple[int, int]] = []
+    for job in jobs or []:
+        if professional_only and job.get("professional") is False:
+            continue
+        start = parse_ym(job.get("start"))
+        if not start:
+            continue
+        end = parse_ym(job.get("end"))
+        if end is None:
+            today = date.today()
+            end = (today.year, today.month)
+        starts.append(start)
+        ends.append(end)
+    if not starts or not ends:
+        return None
+    first, last = min(starts), max(ends)
+    months = (last[0] - first[0]) * 12 + (last[1] - first[1]) + 1
+    months = max(1, months)
+    today = date.today()
+    end_label = (
+        "現在"
+        if (last[0], last[1]) >= (today.year, today.month)
+        else f"{last[0]}年{last[1]}月"
+    )
+    start_label = f"{first[0]}年{first[1]}月"
+    return {
+        "months": months,
+        "duration": format_months(months),
+        "start": start_label,
+        "end": end_label,
+        "range": f"{start_label}〜{end_label}",
+    }
+
+
+def unique_techs(jobs: list[dict] | None) -> list[str]:
+    seen: list[str] = []
+    for job in jobs or []:
+        for tech in job.get("stack") or []:
+            name = str(tech).strip()
+            if name and name not in seen:
+                seen.append(name)
+    return seen
+
+
+def pick_result(job: dict) -> str:
+    """Pick the most notable result: first with a measurable number, else the first."""
+    results = [str(r) for r in job.get("results") or [] if r]
+    if not results:
+        return ""
+    for item in results:
+        if re.search(r"\d", item):
+            return item
+    return results[0]
 
 
 def render_profile(profile: dict, *, show_name: bool = True) -> str:
@@ -237,6 +324,337 @@ def render_other(other: dict) -> str:
   {body}
 </section>
 """.format(body="\n  ".join(parts))
+
+
+SUMMARY_CSS = """
+    :root {
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --bg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f3f4f6;
+      color: var(--ink);
+      font: 14px/1.65 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+    }
+    .page {
+      max-width: 980px;
+      margin: 24px auto;
+      background: var(--bg);
+      padding: 40px 44px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: .02em; }
+    h2 {
+      margin: 30px 0 10px;
+      font-size: 15px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 4px;
+      letter-spacing: .04em;
+    }
+    p { margin: 0 0 8px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .hero { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+    .hero-main { flex: 1 1 320px; }
+    .title { margin-top: 4px; font-size: 15px; font-weight: 600; }
+    .contact { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-link {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f9fafb;
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(132px, 1fr)); gap: 10px; flex: 1 1 540px; }
+    .stat { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: #f9fafb; padding: 10px 12px; }
+    .stat-value { font-size: 18px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+    .stat-label { font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+    .stat-sub { font-size: 11px; color: var(--muted); }
+    .summary { margin-top: 4px; white-space: pre-line; }
+    .table-wrap { overflow-x: auto; }
+    table.timeline { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.timeline th, table.timeline td { padding: 8px 10px; vertical-align: top; border-bottom: 1px solid #eef0f2; text-align: left; }
+    table.timeline thead th { font-size: 11px; color: var(--muted); letter-spacing: .06em; background: #f9fafb; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    table.timeline .period { white-space: nowrap; }
+    table.timeline .period .dur { display: block; font-size: 11px; color: var(--muted); }
+    table.timeline .proj { font-weight: 600; }
+    table.timeline .overview { margin-top: 3px; font-size: 12px; color: var(--muted); }
+    table.timeline .role { font-size: 12px; white-space: nowrap; min-width: 118px; }
+    table.timeline .stack { font-size: 12px; color: #374151; }
+    table.timeline .result { font-size: 12px; }
+    .bullets { margin: 6px 0 0; padding-left: 18px; }
+    .bullets li { margin: 3px 0; }
+    .like-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .like-list li { border: 1px solid var(--line); background: var(--accent-soft); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+    .outputs { list-style: none; margin: 6px 0 0; padding: 0; }
+    .outputs li { padding: 7px 0; border-bottom: 1px solid #eef0f2; }
+    .outputs li:last-child { border-bottom: none; }
+    .outputs .desc { display: block; font-size: 12px; color: var(--muted); }
+    .skill-group { margin-top: 10px; }
+    .skill-cat { font-size: 12px; font-weight: 700; color: #374151; letter-spacing: .04em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f9fafb;
+      font-size: 12px;
+      color: #374151;
+    }
+    .chip.emph { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .chip-count { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 8px; background: rgba(0,0,0,.08); font-size: 10px; }
+    .chip.emph .chip-count { background: rgba(255,255,255,.28); }
+    .footnote { margin-top: 26px; font-size: 11px; color: var(--muted); }
+    @media print {
+      body { background: #fff; font-size: 12px; line-height: 1.5; }
+      .page { margin: 0; max-width: none; padding: 0; box-shadow: none; }
+      a { color: inherit; }
+      h2 { margin: 16px 0 6px; break-after: avoid; }
+      .stat-value { font-size: 16px; }
+      table.timeline th, table.timeline td { padding: 5px 6px; font-size: 11px; }
+      .chip-link, .chip, .like-list li { font-size: 11px; }
+    }
+    @page { margin: 12mm 11mm; size: A4; }
+"""
+
+
+def render_summary_html(data: dict, *, show_name: bool = True) -> str:
+    """One-page summary: career years, URLs, appeal points, likes, outputs, tech, job history."""
+    profile = data.get("profile") or {}
+    jobs = data.get("experience") or []
+    emphasis = set(data.get("emphasis") or [])
+
+    professional = span_of(jobs, professional_only=True)
+    total = span_of(jobs)
+    if professional and total and professional["months"] == total["months"]:
+        total = None  # avoid a duplicate card when nothing is excluded
+
+    techs = unique_techs(jobs)
+    stats: list[tuple[str, str, str]] = []
+    if professional:
+        stats.append(("エンジニア歴", professional["duration"], professional["range"]))
+    if total:
+        stats.append(("総経験期間", total["duration"], total["range"]))
+    stats.append(("プロジェクト", f"{len(jobs)}件", "職務経歴"))
+    stats.append(("経験技術", f"{len(techs)}種類", "使用経験のある技術"))
+
+    # --- hero: name / title / URLs ---
+    name = esc(profile.get("name") or "Your Name")
+    title = esc(profile.get("title") or "")
+    heading = name if show_name else (title or "Skillsheet")
+    url_chips: list[str] = []
+    for key in ("github", "portfolio"):
+        val = profile.get(key)
+        if val:
+            val = str(val)
+            url = val if val.startswith("http") else f"https://{val}"
+            url_chips.append(f'<a class="chip-link" href="{esc(url)}">{esc(val)}</a>')
+    for link in profile.get("links") or []:
+        url = str(link.get("url") or "")
+        label = str(link.get("label") or url or "link")
+        if url:
+            url_chips.append(f'<a class="chip-link" href="{esc(url)}">{esc(label)}</a>')
+        else:
+            url_chips.append(f'<span class="chip-link">{esc(label)}</span>')
+    for key in ("location", "email"):
+        val = profile.get(key)
+        if val:
+            if key == "email":
+                url_chips.append(f'<a class="chip-link" href="mailto:{esc(val)}">{esc(val)}</a>')
+            else:
+                url_chips.append(f'<span class="chip-link">{esc(val)}</span>')
+
+    stat_blocks = "\n      ".join(
+        f'<div class="stat"><div class="stat-value">{esc(value)}</div>'
+        f'<div class="stat-label">{esc(label)}</div>'
+        f'<div class="stat-sub">{esc(sub)}</div></div>'
+        for label, value, sub in stats
+    )
+
+    # --- summary of work experience ---
+    summary_raw = (data.get("summary") or "").strip()
+    summary_html = (
+        f'<p class="summary">{esc(summary_raw)}</p>' if summary_raw else ""
+    )
+
+    rows: list[str] = []
+    for job in jobs:
+        j_start, j_end = parse_ym(job.get("start")), parse_ym(job.get("end"))
+        today = date.today()
+        if j_start and j_end:
+            start_label = f"{j_start[0]}年{j_start[1]}月"
+            end_label = (
+                "現在"
+                if j_end >= (today.year, today.month)
+                else f"{j_end[0]}年{j_end[1]}月"
+            )
+            period = esc(start_label if start_label == end_label else f"{start_label}〜{end_label}")
+        else:
+            period = esc(format_period(job))
+        duration = ""
+        if j_start:
+            if j_end is None:
+                j_end = (today.year, today.month)
+            duration = esc(format_months(
+                (j_end[0] - j_start[0]) * 12 + (j_end[1] - j_start[1]) + 1
+            ))
+        overview = esc("".join(
+            line.strip() for line in str(job.get("overview") or "").splitlines() if line.strip()
+        ))
+        roles = esc(join(job.get("roles"), " / "))
+        stack = esc(join(job.get("stack"), ", "))
+        result = esc(pick_result(job))
+        rows.append(
+            "        <tr>"
+            f'<td class="period">{period}<span class="dur">{duration}</span></td>'
+            f'<td><div class="proj">{esc(job.get("project"))}</div>'
+            f'<div class="overview">{overview}</div></td>'
+            f'<td class="role">{roles}</td>'
+            f'<td class="stack">{stack}</td>'
+            f'<td class="result">{result}</td>'
+            "</tr>"
+        )
+    table = ""
+    if rows:
+        table = f"""
+  <div class="table-wrap">
+    <table class="timeline">
+      <thead>
+        <tr><th>期間</th><th>プロジェクト</th><th>役割</th><th>使用技術</th><th>主な成果</th></tr>
+      </thead>
+      <tbody>
+{chr(10).join(rows)}
+      </tbody>
+    </table>
+  </div>"""
+
+    # --- appeal points ---
+    strengths = [str(s) for s in data.get("strengths") or []]
+    appeal_html = ""
+    if strengths:
+        lis = "\n      ".join(f"<li>{esc(s)}</li>" for s in strengths)
+        appeal_html = f'<ul class="bullets">\n      {lis}\n    </ul>'
+
+    # --- likes (好きな技術・こと) ---
+    like_items = []
+    for item in data.get("likes") or []:
+        if isinstance(item, dict):
+            label = str(item.get("label") or item.get("name") or "")
+            url = str(item.get("url") or "")
+        else:
+            label, url = str(item), ""
+        if not label:
+            continue
+        like_items.append(
+            f'<li><a href="{esc(url)}">{esc(label)}</a></li>' if url else f"<li>{esc(label)}</li>"
+        )
+    likes_html = ""
+    if like_items:
+        likes_html = '<ul class="like-list">\n      ' + "\n      ".join(like_items) + "\n    </ul>"
+
+    # --- outputs (発信・制作物) ---
+    output_items = []
+    for item in data.get("outputs") or []:
+        label = str(item.get("label") or item.get("title") or "output")
+        url = str(item.get("url") or "")
+        desc = str(item.get("description") or item.get("desc") or "")
+        inner = f'<a href="{esc(url)}">{esc(label)}</a>' if url else f"<strong>{esc(label)}</strong>"
+        output_items.append(
+            f"<li>{inner}" + (f'<span class="desc">{esc(desc)}</span>' if desc else "") + "</li>"
+        )
+    outputs_html = ""
+    if output_items:
+        outputs_html = f'<ul class="outputs">\n      {"\n      ".join(output_items)}\n    </ul>'
+
+    # --- experienced tech ---
+    usage: dict[str, int] = {}
+    for job in jobs:
+        for tech in {str(t).strip() for t in job.get("stack") or [] if t}:
+            usage[tech] = usage.get(tech, 0) + 1
+    categorized: set[str] = set()
+    skill_groups: list[str] = []
+    for group in data.get("skills") or []:
+        chips: list[str] = []
+        for item in group.get("items") or []:
+            name_s = str(item)
+            categorized.add(name_s)
+            count = usage.get(name_s, 0)
+            badge = f'<span class="chip-count">{count}</span>' if count else ""
+            cls = "chip emph" if name_s in emphasis else "chip"
+            chips.append(f'<span class="{cls}">{esc(name_s)}{badge}</span>')
+        if chips:
+            skill_groups.append(
+                f'<div class="skill-group"><div class="skill-cat">{esc(group.get("category", ""))}</div>'
+                f'<div class="chips">{" ".join(chips)}</div></div>'
+            )
+    extra = [t for t in techs if t not in categorized]
+    if extra:
+        chips = []
+        for tech in extra:
+            count = usage.get(tech, 0)
+            badge = f'<span class="chip-count">{count}</span>' if count else ""
+            cls = "chip emph" if tech in emphasis else "chip"
+            chips.append(f'<span class="{cls}">{esc(tech)}{badge}</span>')
+        skill_groups.append(
+            '<div class="skill-group"><div class="skill-cat">その他使用技術</div>'
+            f'<div class="chips">{" ".join(chips)}</div></div>'
+        )
+    tech_html = "\n    ".join(skill_groups)
+
+    sections = []
+    if summary_html or table:
+        sections.append(
+            f'<section>\n  <h2>職務要約</h2>\n  {summary_html}\n  <h2>職務経歴サマリ</h2>{table}\n</section>'
+        )
+    if appeal_html:
+        sections.append(f'<section>\n  <h2>アピールポイント</h2>\n  {appeal_html}\n</section>')
+    if likes_html:
+        sections.append(f'<section>\n  <h2>好きな技術・こと</h2>\n  {likes_html}\n</section>')
+    if outputs_html:
+        sections.append(f'<section>\n  <h2>アウトプット</h2>\n  {outputs_html}\n</section>')
+    if tech_html:
+        sections.append(f'<section>\n  <h2>経験技術</h2>\n    {tech_html}\n</section>')
+
+    page_title = heading
+
+    return f"""<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{page_title} - Summary</title>
+  <style>{SUMMARY_CSS}  </style>
+</head>
+<body>
+  <main class="page">
+  <header class="hero">
+    <div class="hero-main">
+      <h1>{heading}</h1>
+      {f'<p class="title">{title}</p>' if (title and show_name) else ''}
+      <div class="contact">
+      {" ".join(url_chips)}
+      </div>
+    </div>
+    <div class="stats">
+      {stat_blocks}
+    </div>
+  </header>
+{chr(10).join(sections)}
+  <p class="footnote">generated from skillsheet.yaml by scripts/render.py</p>
+  </main>
+</body>
+</html>
+"""
 
 
 def render_markdown(data: dict) -> str:
@@ -924,6 +1342,7 @@ def main() -> int:
     DIST.mkdir(parents=True, exist_ok=True)
     md_path = DIST / "skillsheet.md"
     html_path = DIST / "skillsheet.html"
+    summary_path = DIST / "summary.html"
     pdf_path = DIST / "skillsheet.pdf"
     docx_path = DIST / "skillsheet.docx"
     xlsx_path = DIST / "skillsheet.xlsx"
@@ -933,6 +1352,9 @@ def main() -> int:
 
     html_path.write_text(render_html(data), encoding="utf-8")
     print(f"wrote {html_path}")
+
+    summary_path.write_text(render_summary_html(data, show_name=False), encoding="utf-8")
+    print(f"wrote {summary_path}")
 
     if args.public:
         index_path = DIST / "index.html"

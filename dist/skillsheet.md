@@ -2,7 +2,7 @@
 
 # 氏名（要記入）
 Webエンジニア（フロントエンド / バックエンド）
-[https://github.com/tenne2am](https://github.com/tenne2am) · [https://tenne2am.github.io/](https://tenne2am.github.io/) · [Qiita](https://qiita.com/tenne)
+[https://github.com/tenne2am](https://github.com/tenne2am) · [https://tenne2am.github.io/](https://tenne2am.github.io/) · [Qiita](https://qiita.com/tenne) · [LinkedIn](https://jp.linkedin.com/in/tenne)
 
 ## 職務要約
 2020年からWebエンジニアとして、フロントエンド・バックエンド・BFF・インフラまで一貫して担当。

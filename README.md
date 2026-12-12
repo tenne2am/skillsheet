@@ -9,6 +9,7 @@
 | `skillsheet.yaml` | **唯一の編集元**（プロフィール・スキル・職務経歴） |
 | `dist/skillsheet.md` | 生成物（GitHub・求人サイト貼り付け用） |
 | `dist/skillsheet.html` | 生成物（ブラウザ表示用） |
+| `dist/summary.html` | 生成物（経験年数・URL・アピール・好きな技術・アウトプット・経験技術・職務経歴サマリの1枚要約） |
 | `dist/index.html` | 生成物（GitHub Pages 公開用・氏名なし。`--public` で生成） |
 | `dist/skillsheet.pdf` | 生成物（A4 / 6ページ） |
 | `dist/skillsheet.docx` | 生成物（Word。提出・編集用） |
@@ -39,7 +40,30 @@ python3 scripts/render.py --public      # 氏名なしの dist/index.html も生
 ```
 
 `dist/skillsheet.html` / PDF / Word / Excel には氏名が入り、
-`dist/index.html` だけ氏名を除いた公開用ページになります。
+`dist/index.html` と `dist/summary.html` は氏名を除いた公開用ページになります。
+
+## summary.html について
+
+`python3 scripts/render.py` を実行すると `dist/summary.html` も常に生成されます。
+転職・共有用の1枚要約ページで、氏名は含まれません（`profile.title` を見出しに使用）。
+次の項目を `skillsheet.yaml` から自動生成します。
+
+| 項目 | ソース |
+|---|---|
+| 経験年数（エンジニア歴 / 総経験期間 / プロジェクト数 / 経験技術数） | `experience` の `start` / `end` から自動計算 |
+| URL（GitHub / Portfolio / Qiita / LinkedIn など） | `profile.github` / `profile.portfolio` / `profile.links` |
+| アピールポイント | `strengths` |
+| 好きな技術・こと | `likes`（文字列、または `{label, url}` のリスト） |
+| アウトプット（記事・制作物・登壇など） | `outputs`（`label` / `url` / `description` のリスト） |
+| 経験技術 | `skills`（`emphasis` で太字化）＋ 各プロジェクトの `stack`（使用プロジェクト数をバッジ表示） |
+| 職務経歴サマリ | `summary` ＋ `experience`（期間・役割・使用技術・主な成果を一覧化） |
+
+### 経験年数の計算ルール
+
+- **エンジニア歴**: `professional: false` でないプロジェクトの開始〜終了の合計月数。
+  現在は大学の研究（`負荷軽減システムの研究（大学）`）が `professional: false` です。
+- **総経験期間**: 研究を含む全プロジェクトの開始〜終了。
+- `end` が未記入の場合は今日の年月を基準に「現在」として計算します。
 
 ## 必要環境
 
@@ -97,6 +121,10 @@ https://tenne2am.github.io/
 - `dist/` 配下は生成物です。直接編集せず、`skillsheet.yaml` を変更してください。
 - 氏名・所在地・連絡先は `profile` に記入してください。
 - `emphasis` に列挙した技術は、Markdown / HTML で太字になります。
+- `likes`（好きな技術・こと）と `outputs`（アウトプット）は `dist/summary.html` の
+  「好きな技術・こと」「アウトプット」セクションに出力されます。
+- 各プロジェクトに `professional: false` を付けると、その期間は summary.html の
+  「エンジニア歴」から除外されます（「総経験期間」には含まれます）。
 - 期間は `スキルシート_tone.xlsx - スキルシート（開発系）.pdf` の記載（開始年月〜終了年月）に基づいています。
   各プロジェクトの `start` / `end` / `duration` を編集すると、`2025年5月〜2026年10月（1年6ヶ月）` のように出力されます。
 - 各プロジェクトは `team`（チーム規模・構成）、`background`（背景）、`issues`（課題）、
