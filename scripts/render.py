@@ -1350,16 +1350,11 @@ def main() -> int:
     md_path.write_text(render_markdown(data), encoding="utf-8")
     print(f"wrote {md_path}")
 
-    html_path.write_text(render_html(data), encoding="utf-8")
+    html_path.write_text(render_html(data, show_name=args.public), encoding="utf-8")
     print(f"wrote {html_path}")
 
     summary_path.write_text(render_summary_html(data, show_name=False), encoding="utf-8")
     print(f"wrote {summary_path}")
-
-    if args.public:
-        index_path = DIST / "index.html"
-        index_path.write_text(render_html(data, show_name=False), encoding="utf-8")
-        print(f"wrote {index_path}")
 
     if args.html_only:
         return 0
